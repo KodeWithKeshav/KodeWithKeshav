@@ -885,10 +885,10 @@ def render_arc_reactor_and_conduits(pal: dict[str, Any]) -> str:
         f'<circle cx="{cx - 20}" cy="{cy + 20}" r="1.4" fill="#94a3b8"/>'
         f'<circle cx="{cx + 20}" cy="{cy + 20}" r="1.4" fill="#94a3b8"/>'
 
-        # Luminous outer cyan palladium plasma ring
-        f'<circle cx="{cx}" cy="{cy}" r="20" fill="none" stroke="#22d3ee" stroke-width="6.5" opacity="0.38"/>'
-        f'<circle class="arc-core-pulse" cx="{cx}" cy="{cy}" r="20" fill="none" stroke="#67e8f9" stroke-width="4.2"/>'
-        f'<circle cx="{cx}" cy="{cy}" r="20" fill="none" stroke="#ecfeff" stroke-width="1.4"/>'
+        # Luminous outer cyan palladium plasma ring (dims softly and blooms like a firefly!)
+        f'<circle cx="{cx}" cy="{cy}" r="20" fill="none" stroke="#0e7490" stroke-width="5.2" opacity="0.45"/>'
+        f'<circle class="arc-core-pulse" cx="{cx}" cy="{cy}" r="20" fill="none" stroke="#67e8f9" stroke-width="4.6"/>'
+        f'<circle class="arc-spark" cx="{cx}" cy="{cy}" r="20" fill="none" stroke="#ecfeff" stroke-width="1.6"/>'
 
         # 10 iconic radial copper induction coils
         f'{"".join(coils)}'
@@ -902,9 +902,10 @@ def render_arc_reactor_and_conduits(pal: dict[str, Any]) -> str:
         f"</g>"
         f"</g>"
 
-        # Brilliant pulsing white-cyan Arc Reactor center core
-        f'<circle class="arc-core-pulse" cx="{cx}" cy="{cy}" r="8.2" fill="url(#arc-core-{gid})"/>'
-        f'<circle cx="{cx}" cy="{cy}" r="4.2" fill="#ffffff"/>'
+        # Brilliant pulsing white-cyan Arc Reactor center core (dim resting ember -> luminous bloom -> soft fade)
+        f'<circle cx="{cx}" cy="{cy}" r="8.2" fill="#0e4f63"/>'
+        f'<circle class="arc-core-pulse" cx="{cx}" cy="{cy}" r="8.4" fill="url(#arc-core-{gid})"/>'
+        f'<circle class="arc-spark" cx="{cx}" cy="{cy}" r="4.6" fill="#ffffff"/>'
         # Subtle glass dome reflection glint
         f'<path d="M{cx - 12},{cy - 10} A16,16 0 0,1 {cx + 4},{cy - 15}" fill="none" stroke="#ffffff" stroke-opacity="0.4" stroke-width="1.6" stroke-linecap="round"/>'
         f"</g>"
@@ -1390,13 +1391,27 @@ def build_pixel_room_svg(
     .sway {{ transform-origin: 22px 82px; animation: sway 5.4s ease-in-out infinite; }}
     @keyframes sway {{ 0%,100% {{ transform: rotate(0deg); }} 50% {{ transform: rotate(2.2deg); }} }}
 
-    /* Iron Man Arc Reactor core pulse, rotating energy iris, and outward room power conduits */
-    .arc-core-pulse {{ animation: arcPulse 2.8s ease-in-out infinite; }}
-    @keyframes arcPulse {{ 0%,100% {{ opacity: 1; }} 50% {{ opacity: 0.78; }} }}
-    .arc-halo-pulse {{ animation: arcHalo 2.8s ease-in-out infinite; }}
-    @keyframes arcHalo {{ 0%,100% {{ opacity: 1; }} 50% {{ opacity: 0.65; }} }}
+    /* Iron Man Arc Reactor firefly-like organic glow-and-dim bloom, rotating iris, and outward room conduits */
+    .arc-core-pulse {{ animation: fireflyCore 4.4s ease-in-out infinite; }}
+    @keyframes fireflyCore {{
+      0%, 14% {{ opacity: 0.24; }}
+      42%, 54% {{ opacity: 1; }}
+      84%, 100% {{ opacity: 0.24; }}
+    }}
+    .arc-spark {{ animation: fireflySpark 4.4s ease-in-out infinite; }}
+    @keyframes fireflySpark {{
+      0%, 18% {{ opacity: 0.12; }}
+      44%, 52% {{ opacity: 1; }}
+      80%, 100% {{ opacity: 0.12; }}
+    }}
+    .arc-halo-pulse {{ transform-origin: 336px 68px; animation: fireflyHalo 4.4s ease-in-out infinite; }}
+    @keyframes fireflyHalo {{
+      0%, 14% {{ opacity: 0.12; transform: scale(0.76); }}
+      44%, 54% {{ opacity: 1; transform: scale(1.22); }}
+      84%, 100% {{ opacity: 0.12; transform: scale(0.76); }}
+    }}
     .arc-spin {{ animation: watchSpin 16s linear infinite; }}
-    .arc-node {{ animation: arcPulse 2.2s ease-in-out infinite; }}
+    .arc-node {{ animation: fireflyCore 4.4s ease-in-out infinite; }}
     .energy-flow {{ animation: energyFlow 2.4s linear infinite; }}
     @keyframes energyFlow {{ from {{ stroke-dashoffset: 48; }} to {{ stroke-dashoffset: 0; }} }}
 
