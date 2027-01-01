@@ -953,69 +953,152 @@ def render_windowsill_owl(is_day: bool) -> str:
     )
 
 
-def render_hifi_speaker_and_crate(pal: dict[str, Any]) -> str:
+def render_planted_aquarium(pal: dict[str, Any]) -> str:
     """
-    Mid-century walnut floor-standing Hi-Fi speaker with subtly pulsing brass-rimmed woofer
-    and a slatted walnut vinyl LP crate right beneath the window (SVG coords x=36..212, y=274..404).
+    Rimless ADA-style Nature Aquascape planted fish tank on a modern walnut cabinet stand
+    beneath the window (SVG coords x=30..210, y=268..404):
+      - Suspended slim LED aquascape light bar casting a soft aqua shimmer
+      - Sculpted aquasoil, sandy river path, Seiryu rocks, and branching driftwood
+      - Lush swaying Vallisneria, vibrant crimson Rotala, Anubias, and Monte Carlo carpet
+      - Smoothly swimming Neon Tetras + Golden Betta/Gourami + rising oxygen pearling bubbles
     """
+    clip_tank = f"tank-clip-{pal['card_bg'].lstrip('#')}"
+    water_grad = f"water-grad-{pal['card_bg'].lstrip('#')}"
     return (
         f"<g>"
-        # Floor drop shadows
-        f'<ellipse cx="86" cy="401" rx="40" ry="6.5" fill="#000000" opacity="0.32"/>'
-        f'<ellipse cx="164" cy="401" rx="36" ry="5.5" fill="#000000" opacity="0.28"/>'
+        f"<defs>"
+        f'<clipPath id="{clip_tank}"><rect x="40" y="284" width="160" height="68" rx="1.5"/></clipPath>'
+        f'<linearGradient id="{water_grad}" x1="0" y1="0" x2="0" y2="1">'
+        f'<stop offset="0%" stop-color="#1d7a8a"/>'
+        f'<stop offset="55%" stop-color="#115263"/>'
+        f'<stop offset="100%" stop-color="#0b3544"/>'
+        f"</linearGradient>"
+        f"</defs>"
+        # Floor drop shadow
+        f'<ellipse cx="120" cy="402" rx="92" ry="6.5" fill="#000000" opacity="0.32"/>'
 
-        # === LEFT: WALNUT FLOOR-STANDING HI-FI SPEAKER (x=48..122, y=274..398) ===
-        f"<g>"
-        # Brass isolation feet/spikes
-        f'<polygon points="56,392 64,392 60,400" fill="{pal["cab_trim"]}"/>'
-        f'<polygon points="108,392 116,392 112,400" fill="{pal["cab_trim"]}"/>'
-        # Walnut speaker cabinet body
-        f'<rect x="50" y="274" width="70" height="118" rx="5" fill="{pal["cab_wood"]}" stroke="{pal["cab_wood_hi"]}" stroke-width="1.8"/>'
-        # Subtle side highlight bevel
-        f'<rect x="51.5" y="276" width="5" height="114" rx="2" fill="{pal["cab_wood_hi"]}" opacity="0.55"/>'
-        # Matte obsidian acoustic front baffle
-        f'<rect x="57" y="281" width="56" height="104" rx="3" fill="#121722" stroke="#242e40" stroke-width="1"/>'
-        # Top silk-dome tweeter with brass trim ring
-        f'<circle cx="85" cy="303" r="11" fill="#1b2232" stroke="{pal["cab_trim"]}" stroke-opacity="0.7" stroke-width="1.2"/>'
-        f'<circle cx="85" cy="303" r="6.5" fill="#0b0f17"/>'
-        f'<circle cx="85" cy="303" r="3" fill="#334155"/>'
-        f'<circle cx="83.6" cy="301.6" r="1" fill="#e2e8f0" opacity="0.55"/>'
-        # Large woven mid-bass woofer with subtle brass trim & gentle pulse
-        f'<circle cx="85" cy="346" r="21" fill="#1a2130" stroke="{pal["cab_trim"]}" stroke-opacity="0.85" stroke-width="1.6"/>'
-        f'<circle cx="85" cy="346" r="17.5" fill="#0d111a" stroke="#2b364a" stroke-width="1"/>'
-        f'<g class="bass-pulse">'
-        f'<circle cx="85" cy="346" r="13.5" fill="#1e293b"/>'
-        f'<circle cx="85" cy="346" r="9" fill="#0f172a" stroke="#334155" stroke-width="0.9"/>'
-        f'<circle cx="85" cy="346" r="5" fill="#c9a347"/>'
-        f'<circle cx="83.5" cy="344.5" r="1.4" fill="#fef08a" opacity="0.7"/>'
+        # === WALNUT AQUASCAPE CABINET STAND (x=34..206, y=354..400) ===
+        f'<rect x="34" y="354" width="172" height="46" rx="3" fill="{pal["cab_wood"]}" stroke="{pal["cab_wood_hi"]}" stroke-width="1.6"/>'
+        f'<rect x="34" y="354" width="172" height="4" rx="1.5" fill="{pal["desk_top"]}"/>'
+        # Double flush cabinet doors with tiny brass pulls
+        f'<rect x="40" y="362" width="77" height="33" rx="1.5" fill="{pal["desk_edge"]}" stroke="{pal["cab_wood_hi"]}" stroke-width="0.9"/>'
+        f'<rect x="123" y="362" width="77" height="33" rx="1.5" fill="{pal["desk_edge"]}" stroke="{pal["cab_wood_hi"]}" stroke-width="0.9"/>'
+        f'<rect x="110" y="374" width="2.5" height="9" rx="1" fill="{pal["cab_trim"]}"/>'
+        f'<rect x="127.5" y="374" width="2.5" height="9" rx="1" fill="{pal["cab_trim"]}"/>'
+        # Thin neoprene leveling mat under rimless glass
+        f'<rect x="38" y="352" width="164" height="2.5" fill="#0f172a"/>'
+
+        # === SUSPENDED SLIM AQUASCAPE LED LIGHT BAR ===
+        f'<path d="M46,284 L46,272 L56,272" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round"/>'
+        f'<path d="M194,284 L194,272 L184,272" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round"/>'
+        f'<rect x="54" y="269" width="132" height="5" rx="2.5" fill="#cbd5e1" stroke="#64748b" stroke-width="0.9"/>'
+        f'<rect x="62" y="273.5" width="116" height="2" rx="1" fill="#ecfeff"/>'
+        # Soft luminous light spill from LED bar into tank
+        f'<polygon points="62,275 178,275 198,296 42,296" fill="#67e8f9" opacity="0.12"/>'
+
+        # === RIMLESS ULTRA-CLEAR GLASS AQUARIUM INTERIOR (x=40..200, y=284..352) ===
+        f'<g clip-path="url(#{clip_tank})">'
+        # Subtle air gap above waterline + rich aqua water body
+        f'<rect x="40" y="284" width="160" height="7" fill="#0c2836" opacity="0.65"/>'
+        f'<rect x="40" y="289" width="160" height="63" fill="url(#{water_grad})"/>'
+        # Soft underwater god-ray light shafts
+        f'<polygon points="68,289 92,289 80,352 54,352" fill="#a5f3fc" opacity="0.06"/>'
+        f'<polygon points="122,289 150,289 138,352 108,352" fill="#a5f3fc" opacity="0.055"/>'
+        # Shimmering water surface line
+        f'<path d="M40,289 Q60,287 80,289 T120,289 T160,289 T200,289" fill="none" stroke="#a5f3fc" stroke-opacity="0.7" stroke-width="1.3"/>'
+
+        # --- BACKGROUND AQUATIC STEM PLANTS (gently swaying!) ---
+        # Tall lush Vallisneria blades (left background)
+        f'<g class="aqua-sway-l">'
+        f'<path d="M48,344 Q43,322 50,296" fill="none" stroke="#15803d" stroke-width="3.2" stroke-linecap="round"/>'
+        f'<path d="M55,344 Q51,318 59,294" fill="none" stroke="#16a34a" stroke-width="3.2" stroke-linecap="round"/>'
+        f'<path d="M62,344 Q59,324 67,300" fill="none" stroke="#22c55e" stroke-width="2.6" stroke-linecap="round"/>'
+        f'<path d="M70,344 Q67,326 73,307" fill="none" stroke="#15803d" stroke-width="2.6" stroke-linecap="round"/>'
         f"</g>"
-        # Bass reflex port slot at bottom of baffle
-        f'<rect x="70" y="374" width="30" height="4.5" rx="2.2" fill="#070a10" stroke="#242e40" stroke-width="0.8"/>'
+        # Vibrant Dutch-style crimson Rotala stem cluster (mid-right accent!)
+        f'<g class="aqua-sway-r">'
+        f'<path d="M152,344 Q156,322 150,301" fill="none" stroke="#b91c1c" stroke-width="2.2" stroke-linecap="round"/>'
+        f'<ellipse cx="151" cy="306" rx="4.2" ry="2.2" fill="#ef4444"/><ellipse cx="154" cy="313" rx="4.2" ry="2.2" fill="#dc2626"/>'
+        f'<ellipse cx="152" cy="321" rx="4.5" ry="2.3" fill="#f87171"/><ellipse cx="154" cy="329" rx="4.2" ry="2.2" fill="#dc2626"/>'
+        f'<path d="M162,344 Q166,320 160,298" fill="none" stroke="#991b1b" stroke-width="2.2" stroke-linecap="round"/>'
+        f'<ellipse cx="161" cy="304" rx="4" ry="2.1" fill="#f87171"/><ellipse cx="163" cy="312" rx="4.4" ry="2.2" fill="#ef4444"/>'
+        f'<ellipse cx="162" cy="320" rx="4.2" ry="2.2" fill="#dc2626"/><ellipse cx="163" cy="328" rx="4" ry="2.1" fill="#b91c1c"/>'
+        # Tall right-side Amazon sword / green stems
+        f'<path d="M174,344 Q179,320 172,296" fill="none" stroke="#16a34a" stroke-width="3.4" stroke-linecap="round"/>'
+        f'<path d="M183,344 Q188,322 181,298" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/>'
+        f'<path d="M191,344 Q195,326 190,306" fill="none" stroke="#15803d" stroke-width="2.8" stroke-linecap="round"/>'
         f"</g>"
 
-        # === RIGHT: WALNUT SLATTED VINYL LP RECORD CRATE (x=130..198, y=342..398) ===
-        f"<g>"
-        # Vinyl LP record sleeves peeking neatly out of the top of the crate!
-        f'<rect x="136" y="336" width="54" height="22" rx="1.5" fill="#1e3a8a" stroke="#3b82f6" stroke-width="0.7"/>'
-        f'<rect x="138" y="340" width="50" height="20" rx="1.5" fill="#065f46" stroke="#10b981" stroke-width="0.7"/>'
-        f'<rect x="140" y="344" width="46" height="18" rx="1.5" fill="#991b1b" stroke="#f87171" stroke-width="0.7"/>'
-        f'<rect x="136" y="349" width="54" height="16" rx="1.5" fill="#ebe4d6" stroke="#c7b9a1" stroke-width="0.8"/>'
-        # Minimalist geometric album art stripe on front vinyl sleeve
-        f'<rect x="136" y="352" width="54" height="3.5" fill="#c9a347"/>'
-        f'<circle cx="163" cy="354" r="5" fill="#141923"/>'
-        # Slatted walnut crate front slats & vertical corner posts
-        f'<rect x="131" y="358" width="66" height="40" rx="2.5" fill="{pal["desk_edge"]}" stroke="{pal["cab_wood_hi"]}" stroke-width="1"/>'
-        f'<rect x="133" y="361" width="62" height="8" rx="1" fill="{pal["desk_top"]}"/>'
-        f'<rect x="133" y="373" width="62" height="8" rx="1" fill="{pal["desk_top"]}"/>'
-        f'<rect x="133" y="385" width="62" height="8" rx="1" fill="{pal["desk_top"]}"/>'
-        # Corner vertical brass-pinned walnut rails
-        f'<rect x="131" y="358" width="6" height="40" rx="1.5" fill="{pal["cab_wood_hi"]}"/>'
-        f'<rect x="191" y="358" width="6" height="40" rx="1.5" fill="{pal["cab_wood_hi"]}"/>'
-        f'<circle cx="134" cy="365" r="1.1" fill="{pal["cab_trim"]}"/>'
-        f'<circle cx="194" cy="365" r="1.1" fill="{pal["cab_trim"]}"/>'
-        f'<circle cx="134" cy="389" r="1.1" fill="{pal["cab_trim"]}"/>'
-        f'<circle cx="194" cy="389" r="1.1" fill="{pal["cab_trim"]}"/>'
+        # --- HARDSCAPE: BRANCHING SPIDERWOOD DRIFTWOOD & SEIRYU ROCKS ---
+        # Branching driftwood arching gracefully from left rocks
+        f'<path d="M52,345 C64,334 78,326 98,318 C108,314 114,310 120,304" fill="none" stroke="#5c3a24" stroke-width="4.8" stroke-linecap="round"/>'
+        f'<path d="M78,326 C88,326 96,330 105,328" fill="none" stroke="#5c3a24" stroke-width="2.8" stroke-linecap="round"/>'
+        f'<path d="M68,334 C72,324 76,317 82,312" fill="none" stroke="#6e472d" stroke-width="2.4" stroke-linecap="round"/>'
+        # Seiryu aquascape stones
+        f'<polygon points="48,346 62,328 78,334 84,347" fill="#475569" stroke="#334155" stroke-width="0.9"/>'
+        f'<polygon points="62,328 71,333 66,345 55,345" fill="#64748b" opacity="0.6"/>'
+        f'<polygon points="134,346 146,333 160,337 166,347" fill="#475569" stroke="#334155" stroke-width="0.9"/>'
+        f'<polygon points="146,333 153,337 148,346 140,346" fill="#64748b" opacity="0.55"/>'
+
+        # --- SWIMMING TROPICAL FISH ---
+        # Shimmering Neon Tetra #1 (electric cyan stripe + crimson tail swimming right)
+        f'<g class="fish-r1">'
+        f'<polygon points="-7,0 -11,-3 -11,3" fill="#ef4444"/>'
+        f'<ellipse cx="0" cy="0" rx="6.5" ry="2.6" fill="#e2e8f0"/>'
+        f'<path d="M-5,-0.8 Q0,-2.2 5,-0.6" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/>'
+        f'<path d="M-6,1.1 Q-2,2.1 2,1.2" fill="none" stroke="#ef4444" stroke-width="1.4" stroke-linecap="round"/>'
+        f'<circle cx="4" cy="-0.4" r="0.9" fill="#0f172a"/>'
         f"</g>"
+        # Neon Tetra #2 (trailing slightly behind & below in a mini school!)
+        f'<g class="fish-r2">'
+        f'<polygon points="-6,0 -9.5,-2.5 -9.5,2.5" fill="#ef4444"/>'
+        f'<ellipse cx="0" cy="0" rx="5.5" ry="2.2" fill="#e2e8f0"/>'
+        f'<path d="M-4,-0.7 Q0,-1.9 4,-0.5" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round"/>'
+        f'<path d="M-5,0.9 Q-1.5,1.8 1.8,1" fill="none" stroke="#ef4444" stroke-width="1.2" stroke-linecap="round"/>'
+        f'<circle cx="3.3" cy="-0.3" r="0.8" fill="#0f172a"/>'
+        f"</g>"
+        # Graceful Golden-Amber Betta / Honey Gourami swimming smoothly left!
+        f'<g class="fish-l1">'
+        f'<path d="M6,0 C11,-5 15,-4 13,0 C15,4 11,5 6,0 Z" fill="#f59e0b" opacity="0.9"/>'
+        f'<path d="M-1,-3 Q3,-7 7,-2" fill="#fbbf24" opacity="0.85"/>'
+        f'<ellipse cx="0" cy="0" rx="7.5" ry="3.6" fill="#f59e0b"/>'
+        f'<ellipse cx="-1" cy="-0.8" rx="5" ry="1.8" fill="#fde047" opacity="0.75"/>'
+        f'<circle cx="-4.5" cy="-0.6" r="1.0" fill="#0f172a"/>'
+        f'<circle cx="-4.8" cy="-0.9" r="0.35" fill="#ffffff"/>'
+        f"</g>"
+
+        # --- FOREGROUND SUBSTRATE, SANDY PATH & LUSH MONTE CARLO CARPET ---
+        # Dark aquasoil sloped beds
+        f'<path d="M40,342 Q76,338 106,346 Q148,340 200,343 L200,352 L40,352 Z" fill="#2c221b"/>'
+        # Natural winding warm-sand riverbed in the middle foreground
+        f'<path d="M92,352 Q108,344 126,346 Q136,348 142,352 Z" fill="#d8c39e"/>'
+        # Lush vibrant Monte Carlo carpeting tufts + Anubias on driftwood
+        f'<g fill="#22c55e">'
+        f'<ellipse cx="52" cy="343" rx="11" ry="3.8"/><ellipse cx="70" cy="344" rx="12" ry="3.6"/>'
+        f'<ellipse cx="86" cy="346" rx="9" ry="3"/><ellipse cx="152" cy="345" rx="11" ry="3.4"/>'
+        f'<ellipse cx="172" cy="344" rx="13" ry="3.8"/><ellipse cx="190" cy="344" rx="10" ry="3.4"/>'
+        f"</g>"
+        f'<g fill="#4ade80">'
+        f'<ellipse cx="50" cy="341.5" rx="6" ry="2"/><ellipse cx="72" cy="342.5" rx="7" ry="2"/>'
+        f'<ellipse cx="170" cy="342" rx="8" ry="2.2"/><ellipse cx="188" cy="342.5" rx="5.5" ry="1.8"/>'
+        # Tiny Anubias bush tucked on the driftwood fork
+        f'<ellipse cx="78" cy="326" rx="5.5" ry="2.8" fill="#16a34a"/>'
+        f'<ellipse cx="83" cy="324" rx="4.5" ry="2.4" fill="#22c55e"/>'
+        f"</g>"
+
+        # --- RISING PEARLING OXYGEN MICRO-BUBBLES ---
+        f'<circle class="bub" style="animation-delay:0s" cx="60" cy="336" r="1.4" fill="none" stroke="#cffafe" stroke-width="0.8"/>'
+        f'<circle class="bub" style="animation-delay:-1.3s" cx="158" cy="332" r="1.2" fill="none" stroke="#cffafe" stroke-width="0.8"/>'
+        f'<circle class="bub" style="animation-delay:-2.5s" cx="184" cy="338" r="1.5" fill="none" stroke="#cffafe" stroke-width="0.8"/>'
+        f'<circle class="bub" style="animation-delay:-0.7s" cx="94" cy="340" r="1.0" fill="none" stroke="#ecfeff" stroke-width="0.7"/>'
+
+        # Subtle glass front diagonal sheen
+        f'<polygon points="40,284 78,284 40,334" fill="#ffffff" opacity="0.075"/>'
+        f'<polygon points="94,284 110,284 58,352 44,352" fill="#ffffff" opacity="0.04"/>'
+        f"</g>"
+
+        # Rimless ultra-clear glass walls & silicone edges
+        f'<rect x="39.5" y="283.5" width="161" height="69" rx="1.5" fill="none" stroke="#bae6fd" stroke-opacity="0.65" stroke-width="1.3"/>'
         f"</g>"
     )
 
@@ -1282,8 +1365,37 @@ def build_pixel_room_svg(
     @keyframes noteFloat {{ 0% {{ transform: translate(0px, 0px); opacity: 0; }} 25% {{ opacity: 0.85; }} 100% {{ transform: translate(5px, -16px); opacity: 0; }} }}
     .bonsai-sway {{ transform-origin: 812px 210px; animation: bonsaiSway 6.2s ease-in-out infinite; }}
     @keyframes bonsaiSway {{ 0%,100% {{ transform: rotate(0deg); }} 50% {{ transform: rotate(1.6deg); }} }}
-    .bass-pulse {{ transform-origin: 85px 346px; animation: bassPulse 1.4s ease-in-out infinite; }}
-    @keyframes bassPulse {{ 0%,100% {{ transform: scale(1); }} 30% {{ transform: scale(1.045); }} 60% {{ transform: scale(0.99); }} }}
+
+    /* Planted aquascape tank animations: gentle plant sway, oxygen pearling bubbles, and gliding tropical fish */
+    .aqua-sway-l {{ transform-origin: 58px 344px; animation: aquaSway 5.6s ease-in-out infinite; }}
+    .aqua-sway-r {{ transform-origin: 170px 344px; animation: aquaSway 6.4s ease-in-out -1.8s infinite; }}
+    @keyframes aquaSway {{ 0%,100% {{ transform: skewX(0deg); }} 50% {{ transform: skewX(3.5deg); }} }}
+    .bub {{ animation: bubRise 3.8s ease-in infinite; }}
+    @keyframes bubRise {{ 0% {{ transform: translate(0px, 0px); opacity: 0; }} 18% {{ opacity: 0.78; }} 100% {{ transform: translate(3px, -46px); opacity: 0; }} }}
+    .fish-r1 {{ animation: fishRight1 13s linear -2s infinite; }}
+    @keyframes fishRight1 {{
+      0% {{ transform: translate(32px, 306px); }}
+      25% {{ transform: translate(78px, 302px); }}
+      50% {{ transform: translate(124px, 308px); }}
+      75% {{ transform: translate(170px, 303px); }}
+      100% {{ transform: translate(214px, 306px); }}
+    }}
+    .fish-r2 {{ animation: fishRight2 13s linear -0.9s infinite; }}
+    @keyframes fishRight2 {{
+      0% {{ transform: translate(28px, 315px); }}
+      25% {{ transform: translate(74px, 312px); }}
+      50% {{ transform: translate(120px, 317px); }}
+      75% {{ transform: translate(166px, 312px); }}
+      100% {{ transform: translate(212px, 315px); }}
+    }}
+    .fish-l1 {{ animation: fishLeft1 16s linear -5s infinite; }}
+    @keyframes fishLeft1 {{
+      0% {{ transform: translate(214px, 323px); }}
+      25% {{ transform: translate(168px, 319px); }}
+      50% {{ transform: translate(122px, 325px); }}
+      75% {{ transform: translate(76px, 320px); }}
+      100% {{ transform: translate(28px, 323px); }}
+    }}
 
     /* Owl animations (daytime sleeping vs nighttime active) */
     .owl-breathe {{ transform-origin: 744px 376px; animation: owlBr 4.2s ease-in-out infinite; }}
@@ -1485,8 +1597,8 @@ def build_pixel_room_svg(
     <!-- Floating Walnut Shelf: Audiophile Spinning Vinyl Turntable + Sculpted Bonsai Tree -->
     {render_turntable_bonsai_shelf(pal)}
 
-    <!-- Mid-Century Walnut Floor-Standing Hi-Fi Speaker & Vinyl Record Crate -->
-    {render_hifi_speaker_and_crate(pal)}
+    <!-- Rimless Planted Aquascape Fish Tank beneath the window -->
+    {render_planted_aquarium(pal)}
 
     <!-- Studio Owl perched on the wooden window sill (sleeps by day, awake by night) -->
     {render_windowsill_owl(weather["is_day"])}

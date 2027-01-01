@@ -30,7 +30,7 @@
   <!-- Live Coimbatore Weather & IST Status Pill -->
   <rect x="570" y="27" width="288" height="26" rx="6" fill="#f5f7fa" stroke="#d0d7de" stroke-width="1"/>
   <circle cx="584" cy="40" r="4" fill="#059669"/>
-  <text x="595" y="44" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="600" fill="#525d6b">Coimbatore · 30°C · Partly Cloudy</text>
+  <text x="595" y="44" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="600" fill="#525d6b">Coimbatore · 31°C · Partly Cloudy</text>
 
   <!-- Bio -->
   <text x="122" y="76" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica Neue,sans-serif" font-size="14" fill="#525d6b">BTech CSE | Architect of Code &amp; Curator of Intelligence | I build quietly,</text><text x="122" y="96" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica Neue,sans-serif" font-size="14" fill="#525d6b">but the impact echoes loudly.</text>
