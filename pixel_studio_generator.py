@@ -526,16 +526,15 @@ def render_weather_window(weather: dict[str, Any], clip_id: str) -> str:
         bands = ["#2f88e0", "#56a8f2", "#83c6fa", "#b7e0fd"]
 
     parts: list[str] = [f'<g clip-path="url(#{clip_id})">']
-    # Window glass interior: x=9..55 (w=46), y=12..54 (h=42)
+    # Tall architectural window glass interior: x=36..58 (w=22), y=12..54 (h=42)
     for (by, bh), col in zip([(12, 11), (23, 11), (34, 10), (44, 10)], bands):
-        parts.append(f'<rect x="9" y="{by}" width="46" height="{bh}" fill="{col}"/>')
+        parts.append(f'<rect x="36" y="{by}" width="22" height="{bh}" fill="{col}"/>')
 
     if not is_day:
         if kind not in ("storm", "rain"):
             stars = [
-                (16, 15, "0s"), (25, 18, "-0.7s"), (37, 14, "-1.4s"),
-                (48, 17, "-0.3s"), (43, 25, "-1.8s"), (20, 27, "-1.1s"),
-                (31, 22, "-2.0s"), (50, 29, "-0.5s"),
+                (39, 15, "0s"), (45, 18, "-0.7s"), (54, 14, "-1.4s"),
+                (41, 25, "-1.1s"), (52, 23, "-1.8s"), (48, 28, "-0.5s"),
             ]
             for sx, sy, delay in stars:
                 parts.append(
@@ -543,63 +542,57 @@ def render_weather_window(weather: dict[str, Any], clip_id: str) -> str:
                     f'x="{sx}" y="{sy}" width="1" height="1" fill="#fef9c3"/>'
                 )
         if kind != "storm":
-            parts.append('<rect x="43" y="16" width="5" height="5" fill="#fef3c7"/>')
-            parts.append('<rect x="44" y="15" width="3" height="7" fill="#fef3c7"/>')
-            parts.append('<rect x="42" y="17" width="7" height="3" fill="#fef3c7"/>')
-            parts.append(f'<rect x="45" y="16" width="3" height="4" fill="{bands[0]}"/>')
-            parts.append(f'<rect x="46" y="15" width="3" height="3" fill="{bands[0]}"/>')
+            parts.append('<rect x="49" y="16" width="5" height="5" fill="#fef3c7"/>')
+            parts.append('<rect x="50" y="15" width="3" height="7" fill="#fef3c7"/>')
+            parts.append('<rect x="48" y="17" width="7" height="3" fill="#fef3c7"/>')
+            parts.append(f'<rect x="51" y="16" width="3" height="4" fill="{bands[0]}"/>')
+            parts.append(f'<rect x="52" y="15" width="3" height="3" fill="{bands[0]}"/>')
     elif kind in ("clear", "partly"):
-        sun_y = 26 if is_golden else 16
-        parts.append(f'<rect x="41" y="{sun_y - 1}" width="8" height="8" fill="#fef08a" opacity="0.35"/>')
-        parts.append(f'<rect x="42" y="{sun_y}" width="6" height="6" fill="#fde047"/>')
-        parts.append(f'<rect x="43" y="{sun_y + 1}" width="4" height="4" fill="#fef9c3"/>')
+        sun_y = 25 if is_golden else 16
+        parts.append(f'<rect x="48" y="{sun_y - 1}" width="8" height="8" fill="#fef08a" opacity="0.35"/>')
+        parts.append(f'<rect x="49" y="{sun_y}" width="6" height="6" fill="#fde047"/>')
+        parts.append(f'<rect x="50" y="{sun_y + 1}" width="4" height="4" fill="#fef9c3"/>')
 
     cloud_color = "#cfd8e3" if kind in ("rain", "storm") else ("#94a3b8" if not is_day else "#ffffff")
     cloud_shade = "#9fb0c4" if kind in ("rain", "storm") else ("#64748b" if not is_day else "#dceaf7")
     if kind == "clear":
-        cloud_specs = [(23, 24, "-4s")]
+        cloud_specs = [(24, 22, "-4s")]
     elif kind == "partly":
-        cloud_specs = [(19, 20, "0s"), (29, 31, "-11s")]
+        cloud_specs = [(20, 19, "0s"), (29, 28, "-11s")]
     else:
-        cloud_specs = [(17, 18, "0s"), (25, 27, "-7s"), (32, 35, "-15s")]
+        cloud_specs = [(18, 17, "0s"), (25, 25, "-7s"), (32, 32, "-15s")]
 
     for cy, dur, delay in cloud_specs:
         parts.append(
             f'<g class="cloud" style="animation-duration:{dur}s;animation-delay:{delay}">'
-            f'<rect x="10" y="{cy + 2}" width="14" height="3" fill="{cloud_shade}"/>'
-            f'<rect x="11" y="{cy + 1}" width="12" height="3" fill="{cloud_color}"/>'
-            f'<rect x="13" y="{cy - 1}" width="6" height="2" fill="{cloud_color}"/>'
-            f'<rect x="18" y="{cy}" width="3" height="2" fill="{cloud_color}"/>'
+            f'<rect x="34" y="{cy + 2}" width="11" height="3" fill="{cloud_shade}"/>'
+            f'<rect x="35" y="{cy + 1}" width="9" height="3" fill="{cloud_color}"/>'
+            f'<rect x="37" y="{cy - 1}" width="5" height="2" fill="{cloud_color}"/>'
             f"</g>"
         )
 
-    # Coimbatore Western Ghats hills & skyline silhouette (y=44..54)
+    # Coimbatore Western Ghats hills & skyline silhouette (x=36..58, y=44..54)
     hill_back = "#222e46" if not is_day else ("#58738f" if kind in ("rain", "storm") else "#6a91b8")
     hill_front = "#161f31" if not is_day else ("#3c5066" if kind in ("rain", "storm") else "#486888")
     parts.append(
-        f'<rect x="9" y="47" width="18" height="7" fill="{hill_back}"/>'
-        f'<rect x="13" y="45" width="11" height="2" fill="{hill_back}"/>'
-        f'<rect x="31" y="46" width="24" height="8" fill="{hill_back}"/>'
-        f'<rect x="36" y="44" width="14" height="2" fill="{hill_back}"/>'
-        f'<rect x="9" y="51" width="46" height="3" fill="{hill_front}"/>'
-        f'<rect x="14" y="48" width="5" height="3" fill="{hill_front}"/>'
-        f'<rect x="22" y="49" width="4" height="2" fill="{hill_front}"/>'
-        f'<rect x="41" y="48" width="6" height="3" fill="{hill_front}"/>'
-        f'<rect x="49" y="49" width="5" height="2" fill="{hill_front}"/>'
+        f'<rect x="36" y="47" width="11" height="7" fill="{hill_back}"/>'
+        f'<rect x="38" y="45" width="7" height="2" fill="{hill_back}"/>'
+        f'<rect x="46" y="46" width="12" height="8" fill="{hill_back}"/>'
+        f'<rect x="49" y="44" width="7" height="2" fill="{hill_back}"/>'
+        f'<rect x="36" y="51" width="22" height="3" fill="{hill_front}"/>'
+        f'<rect x="39" y="48" width="4" height="3" fill="{hill_front}"/>'
+        f'<rect x="49" y="48" width="5" height="3" fill="{hill_front}"/>'
     )
     if not is_day:
         parts.append(
-            '<rect x="15" y="49" width="1" height="1" fill="#fbbf24"/>'
-            '<rect x="17" y="49" width="1" height="1" fill="#fbbf24"/>'
-            '<rect x="42" y="49" width="1" height="1" fill="#fde047"/>'
-            '<rect x="45" y="49" width="1" height="1" fill="#fbbf24"/>'
-            '<rect x="51" y="50" width="1" height="1" fill="#fde047"/>'
+            '<rect x="40" y="49" width="1" height="1" fill="#fbbf24"/>'
+            '<rect x="50" y="49" width="1" height="1" fill="#fde047"/>'
+            '<rect x="52" y="49" width="1" height="1" fill="#fbbf24"/>'
         )
 
     if kind in ("rain", "storm"):
         for rx, ry, delay in [
-            (14, 10, "0s"), (20, 4, "-0.3s"), (26, 12, "-0.7s"),
-            (32, 6, "-0.2s"), (39, 11, "-0.5s"), (45, 5, "-0.9s"), (51, 9, "-0.4s"),
+            (38, 10, "0s"), (43, 4, "-0.3s"), (48, 12, "-0.7s"), (53, 6, "-0.2s"), (56, 11, "-0.5s"),
         ]:
             parts.append(
                 f'<g class="rain" style="animation-delay:{delay}">'
@@ -607,10 +600,10 @@ def render_weather_window(weather: dict[str, Any], clip_id: str) -> str:
                 f"</g>"
             )
     if kind == "storm":
-        parts.append('<rect class="flash" x="9" y="12" width="46" height="42" fill="#e0f2fe" opacity="0"/>')
+        parts.append('<rect class="flash" x="36" y="12" width="22" height="42" fill="#e0f2fe" opacity="0"/>')
     elif kind == "fog":
-        parts.append('<rect x="9" y="26" width="46" height="4" fill="#e2e8f0" opacity="0.32"/>')
-        parts.append('<rect x="9" y="38" width="46" height="5" fill="#e2e8f0" opacity="0.36"/>')
+        parts.append('<rect x="36" y="26" width="22" height="4" fill="#e2e8f0" opacity="0.32"/>')
+        parts.append('<rect x="36" y="38" width="22" height="5" fill="#e2e8f0" opacity="0.36"/>')
 
     parts.append("</g>")
     return "".join(parts)
@@ -822,10 +815,10 @@ def render_arc_reactor_and_conduits(pal: dict[str, Any]) -> str:
         "M366,68 L388,68 L388,21 L744,21 L744,36",
         # 4. Watch Showcase down into spinning Vinyl Turntable
         "M696,124 L696,158",
-        # 5. Left to acoustic wall seam & down to desk power bus
+        # 5. Left to acoustic wall seam & down to desk lamp bus
         "M306,68 L270,68 L270,298 L254,298",
-        # 6. Branch from acoustic seam straight into Hall-of-Armor capsule canopy
-        "M270,256 L176,256",
+        # 6. Overhead cornice conduit to far-left human-scale Hall-of-Armor pod canopy!
+        "M270,68 L270,21 L72,21 L72,92",
     ]
 
     conduits_svg: list[str] = []
@@ -845,7 +838,7 @@ def render_arc_reactor_and_conduits(pal: dict[str, Any]) -> str:
     nodes = [
         (336, 124), (388, 68), (404, 68), (388, 21),
         (744, 21), (744, 36), (696, 124), (696, 158),
-        (270, 68), (270, 256), (176, 256), (270, 298),
+        (270, 68), (270, 21), (72, 21), (72, 92), (270, 298),
     ]
     nodes_svg = "".join(
         f'<circle cx="{nx}" cy="{ny}" r="2.6" fill="#0e1726" stroke="#22d3ee" stroke-width="1"/>'
@@ -1019,9 +1012,9 @@ def render_windowsill_owl(is_day: bool) -> str:
         f"</g>"
     )
 
-    # Translate internal perch point (744, 384) cleanly onto window sill right side (190, 228) at 0.66 scale
+    # Translate internal perch point (744, 384) cleanly onto shifted window sill (200, 228) at 0.62 scale
     return (
-        f'<g transform="translate(190, 228) scale(0.66) translate(-744, -384)">'
+        f'<g transform="translate(200, 228) scale(0.62) translate(-744, -384)">'
         f'<ellipse cx="{px}" cy="387" rx="26" ry="4" fill="#000000" opacity="0.24"/>'
         f"{tail}{body}{talons}{head}{zzz}"
         f"</g>"
@@ -1092,144 +1085,168 @@ def render_electronic_hud_display(
 
 def render_ironman_capsule(pal: dict[str, Any]) -> str:
     """
-    Tall Stark Hall-of-Armor cylindrical glass containment capsule housing a sculpted
-    crimson-and-gold Iron Man suit (SVG coords x=58..182, y=246..414), powered directly
-    by the wall Arc Reactor with overhead spotlight cone, animated diagnostic scan ring,
-    and glowing suit eyes & chest Arc Reactor!
+    Full human-scale Stark Hall-of-Armor cylindrical glass pod standing on the far-left
+    end of the studio (SVG coords x=14..130, y=92..416 — 324px tall, true ~2.5x desk height!).
+    Houses a richly sculpted, human-proportioned (~242px tall) Iron Man Mark LXXXV armor suit
+    powered directly from the ceiling conduit of the wall Arc Reactor.
     """
     gid = pal["card_bg"].lstrip("#")
     clip_pod = f"pod-clip-{gid}"
-    cx = 120
+    cx = 72
 
     return (
         f"<g>"
         f"<defs>"
-        f'<clipPath id="{clip_pod}"><rect x="73" y="266" width="94" height="128" rx="4"/></clipPath>'
+        f'<clipPath id="{clip_pod}"><rect x="26" y="122" width="92" height="270" rx="4"/></clipPath>'
         f'<linearGradient id="pod-beam-{gid}" x1="0" y1="0" x2="0" y2="1">'
         f'<stop offset="0%" stop-color="#67e8f9" stop-opacity="0.34"/>'
-        f'<stop offset="55%" stop-color="#22d3ee" stop-opacity="0.09"/>'
-        f'<stop offset="100%" stop-color="#22d3ee" stop-opacity="0.22"/>'
+        f'<stop offset="45%" stop-color="#22d3ee" stop-opacity="0.08"/>'
+        f'<stop offset="100%" stop-color="#22d3ee" stop-opacity="0.24"/>'
         f"</linearGradient>"
         f'<linearGradient id="pod-glass-{gid}" x1="0" y1="0" x2="1" y2="0">'
-        f'<stop offset="0%" stop-color="#bae6fd" stop-opacity="0.22"/>'
-        f'<stop offset="18%" stop-color="#0f172a" stop-opacity="0.45"/>'
-        f'<stop offset="50%" stop-color="#0b1322" stop-opacity="0.35"/>'
-        f'<stop offset="82%" stop-color="#0f172a" stop-opacity="0.45"/>'
-        f'<stop offset="100%" stop-color="#bae6fd" stop-opacity="0.22"/>'
+        f'<stop offset="0%" stop-color="#bae6fd" stop-opacity="0.24"/>'
+        f'<stop offset="16%" stop-color="#0f172a" stop-opacity="0.36"/>'
+        f'<stop offset="50%" stop-color="#0b1322" stop-opacity="0.22"/>'
+        f'<stop offset="84%" stop-color="#0f172a" stop-opacity="0.36"/>'
+        f'<stop offset="100%" stop-color="#bae6fd" stop-opacity="0.24"/>'
         f"</linearGradient>"
         f"</defs>"
 
-        # Floor shadow beneath pedestal
-        f'<ellipse cx="{cx}" cy="414" rx="64" ry="7" fill="#000000" opacity="0.38"/>'
+        # Heavy floor drop shadow
+        f'<ellipse cx="{cx}" cy="416" rx="60" ry="7.5" fill="#000000" opacity="0.40"/>'
 
-        # === STEPPED ILLUMINATED TITANIUM PEDESTAL BASE (y=392..413) ===
-        f'<rect x="60" y="401" width="120" height="12" rx="4" fill="#18202e" stroke="#475569" stroke-width="1.3"/>'
-        f'<rect x="66" y="393" width="108" height="10" rx="3" fill="#253044" stroke="#64748b" stroke-width="1.1"/>'
-        # Glowing cyan floor illumination ring inside the capsule base
-        f'<ellipse cx="{cx}" cy="394" rx="42" ry="4" fill="#22d3ee" opacity="0.42"/>'
-        f'<ellipse cx="{cx}" cy="394" rx="32" ry="2.4" fill="#a5f3fc" opacity="0.72"/>'
-        # Small cyan status LEDs on pedestal front
-        f'<rect x="102" y="406" width="36" height="2.4" rx="1.2" fill="#22d3ee" opacity="0.85"/>'
+        # === STEPPED ILLUMINATED TITANIUM PEDESTAL BASE (y=390..415) ===
+        f'<rect x="14" y="401" width="116" height="14" rx="4.5" fill="#18202e" stroke="#475569" stroke-width="1.4"/>'
+        f'<rect x="20" y="391" width="104" height="12" rx="3.5" fill="#253044" stroke="#64748b" stroke-width="1.2"/>'
+        # Glowing cyan floor illumination disc beneath Iron Man boots
+        f'<ellipse cx="{cx}" cy="392" rx="41" ry="4.5" fill="#22d3ee" opacity="0.48"/>'
+        f'<ellipse cx="{cx}" cy="392" rx="30" ry="2.6" fill="#a5f3fc" opacity="0.8"/>'
+        f'<rect x="52" y="406.5" width="40" height="2.8" rx="1.4" fill="#22d3ee" opacity="0.88"/>'
 
-        # === CYLINDRICAL GLASS CAPSULE INTERIOR (x=73..167, y=266..394) ===
+        # === TALL CYLINDRICAL GLASS CAPSULE INTERIOR (x=26..118, y=122..392) ===
         f'<g clip-path="url(#{clip_pod})">'
-        # Dark recessed back chamber & volumetric cyan spotlight cone
-        f'<rect x="73" y="266" width="94" height="128" fill="#09101c"/>'
-        f'<rect x="73" y="266" width="94" height="128" fill="url(#pod-beam-{gid})"/>'
-        # Vertical chamber back-rib lighting slots
-        f'<rect x="86" y="270" width="2" height="120" fill="#164e63" opacity="0.55"/>'
-        f'<rect x="152" y="270" width="2" height="120" fill="#164e63" opacity="0.55"/>'
-        f'<line x1="73" y1="304" x2="167" y2="304" stroke="#1e293b" stroke-width="0.8"/>'
-        f'<line x1="73" y1="348" x2="167" y2="348" stroke="#1e293b" stroke-width="0.8"/>'
-
-        # === SCULPTED IRON MAN ARMOR SUIT (Mark LXXXV Crimson & Gold, cx=120, y=276..392) ===
+        # Recessed dark Stark Hall-of-Armor bay backdrop & volumetric cyan spotlight
+        f'<rect x="26" y="122" width="92" height="270" fill="#08101c"/>'
+        f'<rect x="26" y="122" width="92" height="270" fill="url(#pod-beam-{gid})"/>'
+        # Architectural Hall-of-Armor vertical illuminated back ribs & telemetry seams
+        f'<rect x="38" y="126" width="2" height="262" fill="#164e63" opacity="0.55"/>'
+        f'<rect x="104" y="126" width="2" height="262" fill="#164e63" opacity="0.55"/>'
+        + "".join(
+            f'<line x1="26" y1="{ry}" x2="118" y2="{ry}" stroke="#1e293b" stroke-width="0.9"/>'
+            for ry in (166, 214, 262, 310, 354)
+        )
+        +
+        # === FULL HUMAN-PROPORTIONED IRON MAN MARK LXXXV ARMOR SUIT (cx=72, y=144..388, ~244px tall!) ===
         f"<g>"
-        # Armored Boots & Shins (Crimson & Gold)
-        f'<path d="M104,358 L115,358 L114,387 L101,389 L102,380 Z" fill="#b91c1c" stroke="#7f1d1d" stroke-width="0.9"/>'
-        f'<path d="M125,358 L136,358 L138,380 L139,389 L126,387 Z" fill="#b91c1c" stroke="#7f1d1d" stroke-width="0.9"/>'
-        # Gold shin guards & knee caps
-        f'<rect x="106" y="357" width="8" height="7" rx="2" fill="#eab308" stroke="#a16207" stroke-width="0.6"/>'
-        f'<rect x="126" y="357" width="8" height="7" rx="2" fill="#eab308" stroke="#a16207" stroke-width="0.6"/>'
-        f'<rect x="100" y="387" width="15" height="5" rx="2" fill="#991b1b" stroke="#450a0a" stroke-width="0.7"/>'
-        f'<rect x="125" y="387" width="15" height="5" rx="2" fill="#991b1b" stroke="#450a0a" stroke-width="0.7"/>'
+        # --- ARMORED BOOTS & SHINS (y=314..389) ---
+        # Left & Right crimson lower-leg armor
+        f'<path d="M51,316 L66,316 L64,377 L46,383 L48,365 Z" fill="#b91c1c" stroke="#7f1d1d" stroke-width="1.1"/>'
+        f'<path d="M78,316 L93,316 L96,365 L98,383 L80,377 Z" fill="#b91c1c" stroke="#7f1d1d" stroke-width="1.1"/>'
+        # Metallic red shin highlight bevels
+        f'<path d="M54,326 L61,326 L60,370 L52,372 Z" fill="#dc2626" opacity="0.7"/>'
+        f'<path d="M83,326 L90,326 L92,372 L84,370 Z" fill="#dc2626" opacity="0.7"/>'
+        # Sculpted gold knee guards & titanium knee joints
+        f'<path d="M52,306 L65,306 L64,321 L53,321 Z" fill="#eab308" stroke="#a16207" stroke-width="0.9"/>'
+        f'<path d="M79,306 L92,306 L91,321 L80,321 Z" fill="#eab308" stroke="#a16207" stroke-width="0.9"/>'
+        f'<line x1="54" y1="313" x2="63" y2="313" stroke="#991b1b" stroke-width="1.2"/>'
+        f'<line x1="81" y1="313" x2="90" y2="313" stroke="#991b1b" stroke-width="1.2"/>'
+        # Armored repulsor boots planted solidly on glowing pedestal
+        f'<path d="M44,380 L65,378 L66,389 L42,389 Z" fill="#991b1b" stroke="#450a0a" stroke-width="1"/>'
+        f'<path d="M79,378 L100,380 L102,389 L78,389 Z" fill="#991b1b" stroke="#450a0a" stroke-width="1"/>'
+        f'<rect x="46" y="382" width="14" height="2.4" rx="1" fill="#eab308" opacity="0.85"/>'
+        f'<rect x="84" y="382" width="14" height="2.4" rx="1" fill="#eab308" opacity="0.85"/>'
 
-        # Armored Thighs (Iconic Gold upper-leg plates + Crimson inner armor)
-        f'<path d="M104,337 L117,338 L116,359 L104,358 Z" fill="#eab308" stroke="#a16207" stroke-width="0.8"/>'
-        f'<path d="M123,338 L136,337 L136,358 L124,359 Z" fill="#eab308" stroke="#a16207" stroke-width="0.8"/>'
-        f'<rect x="115" y="338" width="10" height="8" rx="2" fill="#991b1b"/>'
-        # Waist / Hip armor belt
-        f'<polygon points="105,332 135,332 132,341 108,341" fill="#dc2626" stroke="#7f1d1d" stroke-width="0.8"/>'
-        f'<rect x="114" y="333" width="12" height="4" rx="1" fill="#facc15"/>'
+        # --- ARMORED THIGHS & HIP ASSEMBLY (y=252..308) ---
+        # Iconic muscular metallic-gold thigh plates
+        f'<path d="M49,264 L68,266 L66,307 L51,307 Z" fill="#eab308" stroke="#a16207" stroke-width="1"/>'
+        f'<path d="M76,266 L95,264 L93,307 L78,307 Z" fill="#eab308" stroke="#a16207" stroke-width="1"/>'
+        f'<path d="M53,270 L62,271 L61,302 L54,302 Z" fill="#facc15" opacity="0.6"/>'
+        f'<path d="M82,271 L91,270 L90,302 L83,302 Z" fill="#facc15" opacity="0.6"/>'
+        # Inner titanium mechanical hip joints
+        f'<rect x="65" y="266" width="14" height="14" rx="2" fill="#334155"/>'
+        # Sculpted crimson pelvic / hip armor belt
+        f'<polygon points="49,254 95,254 91,270 77,276 67,276 53,270" fill="#dc2626" stroke="#7f1d1d" stroke-width="1"/>'
+        f'<rect x="62" y="256" width="20" height="6" rx="1.5" fill="#facc15" stroke="#a16207" stroke-width="0.6"/>'
 
-        # Armored Arms & Gauntlets (heroic display stance)
-        # Left arm
-        f'<path d="M97,306 L104,306 L102,328 L94,327 Z" fill="#eab308" stroke="#a16207" stroke-width="0.8"/>'
-        f'<path d="M94,326 L102,327 L99,349 L91,348 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="0.8"/>'
-        f'<circle cx="95" cy="350" r="3.6" fill="#991b1b"/>'
-        f'<circle cx="95" cy="350.5" r="1.3" fill="#67e8f9"/>'
+        # --- ARMORED ARMS, BICEPS, FOREARMS & GAUNTLETS (y=200..294) ---
+        # Left arm (gold bicep + crimson armored gauntlet + cyan palm repulsor)
+        f'<path d="M38,208 L49,208 L47,246 L35,244 Z" fill="#eab308" stroke="#a16207" stroke-width="1"/>'
+        f'<path d="M35,244 L47,246 L44,284 L32,282 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="1"/>'
+        f'<rect x="35" y="254" width="9" height="4" rx="1" fill="#facc15" opacity="0.8"/>'
+        f'<path d="M32,282 L44,284 L42,295 L33,294 Z" fill="#991b1b" stroke="#450a0a" stroke-width="0.9"/>'
+        f'<circle cx="38" cy="291" r="2.2" fill="#67e8f9"/>'
         # Right arm
-        f'<path d="M136,306 L143,306 L146,327 L138,328 Z" fill="#eab308" stroke="#a16207" stroke-width="0.8"/>'
-        f'<path d="M138,327 L146,326 L149,348 L141,349 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="0.8"/>'
-        f'<circle cx="145" cy="350" r="3.6" fill="#991b1b"/>'
-        f'<circle cx="145" cy="350.5" r="1.3" fill="#67e8f9"/>'
+        f'<path d="M95,208 L106,208 L109,244 L97,246 Z" fill="#eab308" stroke="#a16207" stroke-width="1"/>'
+        f'<path d="M97,246 L109,244 L112,282 L100,284 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="1"/>'
+        f'<rect x="100" y="254" width="9" height="4" rx="1" fill="#facc15" opacity="0.8"/>'
+        f'<path d="M100,284 L112,282 L111,294 L102,295 Z" fill="#991b1b" stroke="#450a0a" stroke-width="0.9"/>'
+        f'<circle cx="106" cy="291" r="2.2" fill="#67e8f9"/>'
 
-        # Broad Crimson & Gold Shoulder Pauldrons
-        f'<path d="M93,306 C93,297 101,295 108,298 L107,308 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="0.9"/>'
-        f'<path d="M147,306 C147,297 139,295 132,298 L133,308 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="0.9"/>'
-        f'<line x1="96" y1="302" x2="105" y2="300" stroke="#facc15" stroke-width="1.3" stroke-linecap="round"/>'
-        f'<line x1="144" y1="302" x2="135" y2="300" stroke="#facc15" stroke-width="1.3" stroke-linecap="round"/>'
+        # --- HEROIC CRIMSON & GOLD SHOULDER PAULDRONS (y=186..214) ---
+        f'<path d="M33,210 C32,193 43,188 54,191 L52,211 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.1"/>'
+        f'<path d="M111,210 C112,193 101,188 90,191 L92,211 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.1"/>'
+        f'<path d="M37,202 Q44,195 51,196" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round"/>'
+        f'<path d="M107,202 Q100,195 93,196" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round"/>'
 
-        # Sculpted Iron Man Chestplate & Segmented Abs
-        f'<path d="M104,299 L136,299 L133,333 L107,333 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="0.9"/>'
-        # Gold collar & torso accent ribs
-        f'<path d="M108,300 L114,304 L126,304 L132,300" fill="none" stroke="#facc15" stroke-width="1.6"/>'
-        f'<line x1="111" y1="322" x2="129" y2="322" stroke="#991b1b" stroke-width="1.4"/>'
-        f'<line x1="112" y1="327" x2="128" y2="327" stroke="#991b1b" stroke-width="1.4"/>'
-        # Glowing Chest Arc Reactor (pulses in firefly sync with the wall Arc Reactor!)
-        f'<circle cx="{cx}" cy="312" r="5.6" fill="#0e4f63" stroke="#facc15" stroke-width="1"/>'
-        f'<circle class="arc-core-pulse" cx="{cx}" cy="312" r="4.5" fill="#22d3ee"/>'
-        f'<circle class="arc-spark" cx="{cx}" cy="312" r="2.6" fill="#ffffff"/>'
+        # --- SCULPTED CHESTPLATE, SEGMENTED ABS & CHEST ARC REACTOR (y=188..255) ---
+        f'<path d="M48,191 L96,191 L92,255 L52,255 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.1"/>'
+        # Sculpted pectoral armor facets & titanium collar
+        f'<path d="M51,192 L62,202 L82,202 L93,192" fill="none" stroke="#facc15" stroke-width="2.2" stroke-linejoin="round"/>'
+        f'<path d="M53,214 L63,221 L81,221 L91,214" fill="none" stroke="#991b1b" stroke-width="1.6"/>'
+        # Segmented gold-trimmed abdominal armor plates
+        f'<path d="M58,229 L86,229 M58,237 L86,237 M59,245 L85,245" stroke="#7f1d1d" stroke-width="1.8"/>'
+        f'<rect x="64" y="230" width="16" height="5" rx="1" fill="#eab308" opacity="0.35"/>'
+        f'<rect x="65" y="238" width="14" height="5" rx="1" fill="#eab308" opacity="0.35"/>'
+        # Iconic Glowing Chest Arc Reactor (pulses in firefly sync with the wall Arc Reactor!)
+        f'<circle cx="{cx}" cy="212" r="8.2" fill="#0e4f63" stroke="#facc15" stroke-width="1.3"/>'
+        f'<circle class="arc-core-pulse" cx="{cx}" cy="212" r="6.6" fill="#22d3ee"/>'
+        f'<circle class="arc-spark" cx="{cx}" cy="212" r="3.8" fill="#ffffff"/>'
 
-        # Neck collar
-        f'<rect x="114.5" y="295" width="11" height="5" rx="1.5" fill="#334155"/>'
+        # Armored titanium neck & trap collar
+        f'<path d="M62,182 L82,182 L85,192 L59,192 Z" fill="#334155" stroke="#1e293b" stroke-width="0.9"/>'
+        f'<line x1="65" y1="186" x2="79" y2="186" stroke="#64748b" stroke-width="1.2"/>'
 
-        # Iconic Iron Man Helmet (Crimson Dome + Metallic Gold Faceplate + Glowing Cyan Eyes!)
-        f'<ellipse cx="{cx}" cy="286" rx="10.5" ry="12" fill="#dc2626" stroke="#7f1d1d" stroke-width="0.9"/>'
-        # Iconic sculpted Gold Faceplate
-        f'<path d="M112.5,279 L117,279 L118,282 L122,282 L123,279 L127.5,279 L128.5,289 L125,296 L115,296 L111.5,289 Z" fill="#facc15" stroke="#a16207" stroke-width="0.7" stroke-linejoin="round"/>'
-        # Crimson jawline seam & chin vent
-        f'<line x1="115.5" y1="292.5" x2="124.5" y2="292.5" stroke="#991b1b" stroke-width="1"/>'
-        # Glowing ice-cyan Iron Man slit eyes!
-        f'<polygon class="arc-core-pulse" points="113.5,285.5 118.5,286.4 118,288 113.8,287.4" fill="#e0f2fe"/>'
-        f'<polygon class="arc-core-pulse" points="126.5,285.5 121.5,286.4 122,288 126.2,287.4" fill="#e0f2fe"/>'
+        # --- ICONIC IRON MAN HELMET (y=146..184) ---
+        f'<ellipse cx="{cx}" cy="166" rx="14.5" ry="17.5" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.1"/>'
+        # Helmet crown highlight
+        f'<path d="M65,152 Q72,149 79,152" fill="none" stroke="#f87171" stroke-opacity="0.55" stroke-width="1.8" stroke-linecap="round"/>'
+        # Iconic sculpted metallic-gold faceplate with forehead notch & angled jaw
+        f'<path d="M61.5,156 L67.5,156 L69,160.5 L75,160.5 L76.5,156 L82.5,156 L84,170 L79,181 L65,181 L60,170 Z" fill="#facc15" stroke="#a16207" stroke-width="0.9" stroke-linejoin="round"/>'
+        # Subtle gold cheek contour lines & chin vent seam
+        f'<line x1="64.5" y1="175.5" x2="79.5" y2="175.5" stroke="#991b1b" stroke-width="1.3"/>'
+        f'<line x1="67" y1="178.5" x2="77" y2="178.5" stroke="#a16207" stroke-width="0.9"/>'
+        # Luminous glowing ice-cyan Iron Man slit eyes!
+        f'<polygon class="arc-core-pulse" points="62.2,165.2 69.8,166.6 69,169 62.6,168" fill="#e0f2fe"/>'
+        f'<polygon class="arc-core-pulse" points="81.8,165.2 74.2,166.6 75,169 81.4,168" fill="#e0f2fe"/>'
         f"</g>"
 
-        # Animated Jarvis Holographic Diagnostic Scan Ring sweeping gently up & down the pod!
+        # Animated Jarvis Holographic Diagnostic Scan Ring sweeping smoothly up & down the full pod!
         f'<g class="pod-scan">'
-        f'<rect x="73" y="266" width="94" height="2" fill="#67e8f9" opacity="0.85"/>'
-        f'<rect x="73" y="268" width="94" height="8" fill="#22d3ee" opacity="0.14"/>'
+        f'<rect x="26" y="122" width="92" height="2.2" fill="#67e8f9" opacity="0.88"/>'
+        f'<rect x="26" y="124" width="92" height="10" fill="#22d3ee" opacity="0.14"/>'
         f"</g>"
 
-        # Cylindrical curved glass lighting & front reflection highlights
-        f'<rect x="73" y="266" width="94" height="128" fill="url(#pod-glass-{gid})"/>'
-        f'<rect x="78" y="268" width="5" height="124" fill="#ffffff" opacity="0.12"/>'
-        f'<rect x="86" y="268" width="2" height="124" fill="#ffffff" opacity="0.06"/>'
+        # Curved glass cylinder shading & tall specular vertical light reflections
+        f'<rect x="26" y="122" width="92" height="270" fill="url(#pod-glass-{gid})"/>'
+        f'<rect x="31" y="124" width="5.5" height="266" fill="#ffffff" opacity="0.13"/>'
+        f'<rect x="40" y="124" width="2" height="266" fill="#ffffff" opacity="0.06"/>'
         f"</g>"
 
-        # Chrome-titanium vertical capsule frame rails & glass outline
-        f'<rect x="71" y="266" width="3.5" height="128" fill="#475569"/>'
-        f'<rect x="165.5" y="266" width="3.5" height="128" fill="#475569"/>'
-        f'<rect x="72.5" y="266" width="95" height="128" rx="3" fill="none" stroke="#94a3b8" stroke-opacity="0.55" stroke-width="1.1"/>'
+        # Vertical chrome-titanium structural struts & crisp glass capsule outline
+        f'<rect x="23.5" y="122" width="4" height="270" fill="#475569"/>'
+        f'<rect x="116.5" y="122" width="4" height="270" fill="#475569"/>'
+        f'<rect x="25.5" y="122" width="93" height="270" rx="3" fill="none" stroke="#94a3b8" stroke-opacity="0.58" stroke-width="1.2"/>'
 
-        # === TOP ARMORED GANTRY CANOPY (y=248..267) ===
-        f'<rect x="64" y="248" width="112" height="12" rx="3.5" fill="#1e2636" stroke="#475569" stroke-width="1.3"/>'
-        f'<rect x="68" y="259" width="104" height="8" rx="2" fill="#2d394f" stroke="#64748b" stroke-width="1"/>'
-        # Overhead cyan canopy spotlight emitter strip
-        f'<rect x="84" y="265" width="72" height="2.6" rx="1.2" fill="#a5f3fc"/>'
-        # Canopy power status indicators
-        f'<circle class="arc-node" cx="76" cy="254" r="1.8" fill="#22d3ee"/>'
-        f'<rect x="96" y="252.5" width="48" height="3" rx="1.2" fill="#0f172a" stroke="#334155" stroke-width="0.6"/>'
-        f'<rect class="arc-core-pulse" x="102" y="253.3" width="36" height="1.4" rx="0.7" fill="#22d3ee"/>'
+        # === TOP ARMORED GANTRY CANOPY (y=92..123) ===
+        f'<rect x="16" y="92" width="112" height="17" rx="4" fill="#1e2636" stroke="#475569" stroke-width="1.4"/>'
+        f'<rect x="21" y="108" width="102" height="14" rx="2.5" fill="#2d394f" stroke="#64748b" stroke-width="1.1"/>'
+        # Overhead cyan canopy spotlight emitter bar
+        f'<rect x="36" y="120" width="72" height="3" rx="1.4" fill="#a5f3fc"/>'
+        # Canopy Stark power telemetry bar & status LEDs
+        f'<circle class="arc-node" cx="27" cy="100.5" r="2.1" fill="#22d3ee"/>'
+        f'<circle class="arc-node" cx="117" cy="100.5" r="2.1" fill="#22d3ee"/>'
+        f'<rect x="44" y="98.5" width="56" height="4" rx="1.5" fill="#0f172a" stroke="#334155" stroke-width="0.7"/>'
+        f'<rect class="arc-core-pulse" x="50" y="99.6" width="44" height="1.8" rx="0.9" fill="#22d3ee"/>'
         f"</g>"
     )
 
@@ -1525,8 +1542,8 @@ def build_pixel_room_svg(
     .eq3 {{ transform-origin: 578px 55px; animation: eqPulse 1.3s ease-in-out -0.6s infinite; }}
     .eq4 {{ transform-origin: 583px 55px; animation: eqPulse 0.95s ease-in-out -0.15s infinite; }}
     @keyframes eqPulse {{ 0%,100% {{ transform: scaleY(0.32); }} 50% {{ transform: scaleY(1); }} }}
-    .pod-scan {{ animation: podScan 6.2s ease-in-out infinite; }}
-    @keyframes podScan {{ 0%,100% {{ transform: translateY(4px); }} 50% {{ transform: translateY(118px); }} }}
+    .pod-scan {{ animation: podScan 6.8s ease-in-out infinite; }}
+    @keyframes podScan {{ 0%,100% {{ transform: translateY(6px); }} 50% {{ transform: translateY(254px); }} }}
 
     /* Owl animations (daytime sleeping vs nighttime active) */
     .owl-breathe {{ transform-origin: 744px 376px; animation: owlBr 4.2s ease-in-out infinite; }}
@@ -1584,7 +1601,7 @@ def build_pixel_room_svg(
   </style>
   <defs>
     <clipPath id="{clip_room}"><rect width="880" height="448" rx="14"/></clipPath>
-    <clipPath id="{clip_sky}"><rect x="9" y="12" width="46" height="42"/></clipPath>
+    <clipPath id="{clip_sky}"><rect x="36" y="12" width="22" height="42"/></clipPath>
     <clipPath id="{clip_screen}"><rect x="314" y="167" width="260" height="90"/></clipPath>
   </defs>
 
@@ -1606,23 +1623,20 @@ def build_pixel_room_svg(
       <rect x="0" y="88" width="220" height="24" fill="{pal["floor"]}"/>
       {planks}
 
-      <!-- ARCHITECTURAL WEATHER WINDOW (Coimbatore live sky) -->
-      <rect x="6" y="9" width="52" height="48" fill="{pal["window_frame"]}"/>
-      <rect x="7" y="10" width="50" height="46" fill="{pal["window_trim"]}"/>
-      <rect x="8" y="11" width="48" height="44" fill="{pal["window_frame"]}"/>
+      <!-- TALL ARCHITECTURAL WEATHER WINDOW (shifted cleanly right of Iron Man pod) -->
+      <rect x="33" y="9" width="28" height="48" fill="{pal["window_frame"]}"/>
+      <rect x="34" y="10" width="26" height="46" fill="{pal["window_trim"]}"/>
+      <rect x="35" y="11" width="24" height="44" fill="{pal["window_frame"]}"/>
       {render_weather_window(weather, clip_sky)}
       <!-- Sheer vertical curtain edge inside left of window -->
-      <rect x="9" y="12" width="4" height="42" fill="{pal["curtain"]}" opacity="0.72"/>
-      <rect x="11" y="12" width="1" height="42" fill="{pal["curtain_fold"]}" opacity="0.75"/>
-      <!-- Sleek Window Mullions -->
-      <rect x="31" y="12" width="2" height="42" fill="{pal["window_frame"]}"/>
-      <rect x="9" y="32" width="46" height="2" fill="{pal["window_frame"]}"/>
-      <!-- Glass glints -->
-      <rect x="15" y="15" width="2" height="1" fill="#ffffff" opacity="0.35"/>
-      <rect x="36" y="36" width="2" height="1" fill="#ffffff" opacity="0.28"/>
+      <rect x="36" y="12" width="3" height="42" fill="{pal["curtain"]}" opacity="0.68"/>
+      <!-- Sleek horizontal transom mullion -->
+      <rect x="36" y="32" width="22" height="2" fill="{pal["window_frame"]}"/>
+      <!-- Glass glint -->
+      <rect x="41" y="15" width="2" height="1" fill="#ffffff" opacity="0.35"/>
       <!-- Minimalist Window Sill -->
-      <rect x="4" y="57" width="56" height="3" fill="{pal["window_sill"]}"/>
-      <rect x="5" y="60" width="54" height="1" fill="{pal["desk_edge"]}"/>
+      <rect x="32" y="57" width="30" height="3" fill="{pal["window_sill"]}"/>
+      <rect x="33" y="60" width="28" height="1" fill="{pal["desk_edge"]}"/>
 
       <!-- FLOATING MODERN WALNUT DESK -->
       <rect x="57" y="99" width="102" height="3" fill="#000000" opacity="0.28"/>
