@@ -22,10 +22,10 @@ Zero external dependencies (Python 3 standard library only).
 
 from __future__ import annotations
 
+import base64
 import datetime as dt
 import html
 import json
-import math
 import os
 import urllib.parse
 import urllib.request
@@ -703,135 +703,93 @@ def render_watch_winder_cabinet(pal: dict[str, Any]) -> str:
     )
 
 
-def render_wall_clock(weather: dict[str, Any], pal: dict[str, Any]) -> str:
-    """Small sleek horology wall clock showing live Coimbatore (IST) time + sweeping second hand."""
-    cx, cy = 336, 67
-    r = 26
-    hour = weather["hour"] % 12
-    minute = weather["minute"]
-    hour_angle = (hour + minute / 60.0) * 30.0
-    min_angle = minute * 6.0
+def render_framed_portrait(pal: dict[str, Any]) -> str:
+    """Small museum-framed B&W portrait of Keshav hung on the walnut acoustic wall."""
+    portrait_path = OUT_DIR / "portrait.jpg"
+    img_b64 = ""
+    if portrait_path.exists():
+        img_b64 = base64.b64encode(portrait_path.read_bytes()).decode("ascii")
 
-    # 12 crisp hour markers
-    ticks: list[str] = []
-    for i in range(12):
-        ang = math.radians(i * 30 - 90)
-        r_in = r - (5.5 if i % 3 == 0 else 3.5)
-        r_out = r - 2
-        x1 = cx + r_in * math.cos(ang)
-        y1 = cy + r_in * math.sin(ang)
-        x2 = cx + r_out * math.cos(ang)
-        y2 = cy + r_out * math.sin(ang)
-        sw = 2.0 if i % 3 == 0 else 1.1
-        col = pal["clock_ring"] if i % 3 == 0 else pal["clock_tick"]
-        ticks.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{col}" stroke-width="{sw}"/>')
-
+    fx, fy, fw, fh = 304, 28, 66, 82
+    clip_id = f"portrait-clip-{pal['card_bg'].lstrip('#')}"
+    img_tag = (
+        f'<image href="data:image/jpeg;base64,{img_b64}" x="{fx + 9}" y="{fy + 9}" '
+        f'width="{fw - 18}" height="{fh - 18}" preserveAspectRatio="xMidYMid slice" '
+        f'clip-path="url(#{clip_id})"/>'
+        if img_b64
+        else f'<rect x="{fx + 9}" y="{fy + 9}" width="{fw - 18}" height="{fh - 18}" fill="#1f2430"/>'
+    )
     return (
         f"<g>"
-        # Shadow
-        f'<circle cx="{cx + 2}" cy="{cy + 3}" r="{r + 2}" fill="#000000" opacity="0.25"/>'
-        # Outer brass bezel & face
-        f'<circle cx="{cx}" cy="{cy}" r="{r + 2}" fill="{pal["clock_ring"]}"/>'
-        f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{pal["clock_face"]}"/>'
-        f'{"".join(ticks)}'
-        # Hour hand (advances continuously from live IST angle)
-        f'<g transform="translate({cx},{cy}) rotate({hour_angle:.1f})">'
-        f'<g class="hour-hand">'
-        f'<line x1="0" y1="3" x2="0" y2="-13" stroke="{pal["clock_hand"]}" stroke-width="2.5" stroke-linecap="round"/>'
-        f"</g></g>"
-        # Minute hand (advances continuously from live IST angle)
-        f'<g transform="translate({cx},{cy}) rotate({min_angle:.1f})">'
-        f'<g class="min-hand">'
-        f'<line x1="0" y1="4" x2="0" y2="-18.5" stroke="{pal["clock_hand"]}" stroke-width="1.7" stroke-linecap="round"/>'
-        f"</g></g>"
-        # Sweeping emerald second hand (60s smooth sweep!)
-        f'<g transform="translate({cx},{cy})">'
-        f'<g class="sec-hand">'
-        f'<line x1="0" y1="5" x2="0" y2="-20" stroke="{pal["accent_green"]}" stroke-width="1.1" stroke-linecap="round"/>'
-        f"</g>"
-        f'<circle cx="0" cy="0" r="2.2" fill="{pal["clock_ring"]}"/>'
-        f"</g>"
-        # Compact IST digital readout pill below clock (clean gap above Mac bezel)
-        f'<rect x="{cx - 32}" y="{cy + 31}" width="64" height="15" rx="3" fill="{pal["card_bg"]}" stroke="{pal["card_border"]}" stroke-width="1"/>'
-        f'<text x="{cx}" y="{cy + 41.5}" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="8.5" font-weight="700" fill="{pal["text_primary"]}" text-anchor="middle">{weather["time_str"]} IST</text>'
+        f'<defs><clipPath id="{clip_id}"><rect x="{fx + 9}" y="{fy + 9}" width="{fw - 18}" height="{fh - 18}"/></clipPath></defs>'
+        # Subtle picture-frame drop shadow
+        f'<rect x="{fx + 3}" y="{fy + 4}" width="{fw}" height="{fh}" rx="3" fill="#000000" opacity="0.34"/>'
+        # Tiny brass picture-light bar above frame
+        f'<rect x="{fx + 21}" y="{fy - 5}" width="24" height="2.5" rx="1" fill="{pal["cab_trim"]}"/>'
+        f'<polygon points="{fx + 21},{fy - 2.5} {fx + 45},{fy - 2.5} {fx + 58},{fy + 32} {fx + 8},{fy + 32}" fill="#fde68a" opacity="0.06"/>'
+        # Rich walnut outer molding
+        f'<rect x="{fx}" y="{fy}" width="{fw}" height="{fh}" rx="3" fill="{pal["cab_wood"]}" stroke="{pal["cab_wood_hi"]}" stroke-width="1.5"/>'
+        # Brushed brass inner fillet
+        f'<rect x="{fx + 4}" y="{fy + 4}" width="{fw - 8}" height="{fh - 8}" rx="1.5" fill="none" stroke="{pal["cab_trim"]}" stroke-opacity="0.8" stroke-width="1"/>'
+        # Museum ivory mat board
+        f'<rect x="{fx + 6}" y="{fy + 6}" width="{fw - 12}" height="{fh - 12}" fill="#ebe4d6"/>'
+        # Recessed inner bevel around portrait
+        f'<rect x="{fx + 8.5}" y="{fy + 8.5}" width="{fw - 17}" height="{fh - 17}" fill="#111318" stroke="#c8beab" stroke-width="0.7"/>'
+        # Embedded B&W portrait photo
+        f"{img_tag}"
+        # Subtle diagonal gallery glass reflection
+        f'<polygon points="{fx + 9},{fy + 9} {fx + 32},{fy + 9} {fx + 9},{fy + 42}" fill="#ffffff" opacity="0.09"/>'
         f"</g>"
     )
 
 
-def render_studio_owl(is_day: bool, pal: dict[str, Any]) -> str:
+def render_windowsill_owl(is_day: bool) -> str:
     """
-    Exquisite sculpted owl perched on a walnut & brass studio perch stand (SVG coords x=650..845, y=260..428).
-      - Daytime (is_day=True):  Peacefully sleeping — puffed feathers, closed crescent eyes, gentle breathing & soft zzz.
-      - Nighttime (is_day=False): Wide awake & active — luminous amber eyes glancing & blinking, curious owl head-tilt,
-                                  subtle wing ruffle & attentive posture!
+    Sculpted tawny owl perched right on the wooden window sill (sill top at y=228, x=16..240).
+      - Daytime (is_day=True):  Peacefully sleeping — closed crescent eyes, gentle breathing & soft z.
+      - Nighttime (is_day=False): Wide awake & active — luminous amber eyes blinking & glancing,
+                                  curious owl head-tilt & subtle wing ruffle against the moonlit window!
     """
-    px, py = 744, 344  # Owl torso center on the birch perch branch
-
-    # Sculptural walnut & brass perch stand (branch at y=384, base on floor y=418)
-    perch = (
-        f"<g>"
-        # Floor shadow
-        f'<ellipse cx="{px}" cy="422" rx="44" ry="7" fill="#000000" opacity="0.32"/>'
-        # Weighted obsidian-brass base
-        f'<rect x="{px - 36}" y="414" width="72" height="7" rx="3.5" fill="#1b202b" stroke="{pal["cab_trim"]}" stroke-opacity="0.6" stroke-width="1"/>'
-        # Vertical brass-walnut stem
-        f'<rect x="{px - 4}" y="384" width="8" height="31" fill="{pal["cab_wood"]}"/>'
-        f'<rect x="{px - 4}" y="384" width="2.5" height="31" fill="{pal["cab_wood_hi"]}"/>'
-        f'<rect x="{px - 6}" y="410" width="12" height="4" rx="1" fill="{pal["cab_trim"]}"/>'
-        # Organic horizontal driftwood perch bar
-        f'<path d="M{px - 58},386 Q{px - 20},380 {px + 54},383 L{px + 58},377 L{px + 62},380 L{px + 55},388 Q{px - 15},388 {px - 58},392 Z" fill="#6b4a33"/>'
-        f'<path d="M{px - 58},386 Q{px - 20},380 {px + 54},383 L{px + 54},385 Q{px - 20},383 {px - 58},388 Z" fill="#8b6245"/>'
-        # Little wooden twig & leaf accent on left tip of perch
-        f'<path d="M{px - 46},385 L{px - 58},375" stroke="#6b4a33" stroke-width="2.5" stroke-linecap="round"/>'
-        f'<ellipse cx="{px - 60}" cy="372" rx="5" ry="2.8" transform="rotate(-25 {px - 60} 372)" fill="#16a34a"/>'
-        f"</g>"
-    )
-
-    # Tail feathers peeking cleanly below the perch
+    # Anchor owl at (190, 228) on the right side of the window sill, cleanly scaled to 0.66
+    px = 744  # internal local coordinates centered at (744, 384) -> translated onto (190, 228)
     tail = (
-        f'<g>'
-        f'<path d="M{px - 12},386 L{px - 7},404 L{px},400 L{px + 7},404 L{px + 12},386 Z" fill="#4a3328"/>'
-        f'<line x1="{px - 5}" y1="388" x2="{px - 5}" y2="401" stroke="#36241b" stroke-width="1.2"/>'
-        f'<line x1="{px}" y1="388" x2="{px}" y2="399" stroke="#36241b" stroke-width="1.2"/>'
-        f'<line x1="{px + 5}" y1="388" x2="{px + 5}" y2="401" stroke="#36241b" stroke-width="1.2"/>'
+        f"<g>"
+        f'<path d="M{px - 12},384 L{px - 7},403 L{px},399 L{px + 7},403 L{px + 12},384 Z" fill="#4a3328"/>'
+        f'<line x1="{px - 5}" y1="386" x2="{px - 5}" y2="400" stroke="#36241b" stroke-width="1.2"/>'
+        f'<line x1="{px}" y1="386" x2="{px}" y2="398" stroke="#36241b" stroke-width="1.2"/>'
+        f'<line x1="{px + 5}" y1="386" x2="{px + 5}" y2="400" stroke="#36241b" stroke-width="1.2"/>'
         f"</g>"
     )
-
-    # Gripped golden talons wrapping over the branch
     talons = (
-        f'<g fill="#d97706" stroke="#92400e" stroke-width="0.7">'
-        f'<rect x="{px - 14}" y="378" width="4" height="9" rx="2"/>'
-        f'<rect x="{px - 9}" y="379" width="4" height="9" rx="2"/>'
-        f'<rect x="{px + 5}" y="379" width="4" height="9" rx="2"/>'
-        f'<rect x="{px + 10}" y="378" width="4" height="9" rx="2"/>'
+        f'<g fill="#d97706" stroke="#92400e" stroke-width="0.8">'
+        f'<rect x="{px - 14}" y="378" width="4.2" height="9" rx="2"/>'
+        f'<rect x="{px - 9}" y="379" width="4.2" height="9" rx="2"/>'
+        f'<rect x="{px + 5}" y="379" width="4.2" height="9" rx="2"/>'
+        f'<rect x="{px + 10}" y="378" width="4.2" height="9" rx="2"/>'
         f"</g>"
     )
 
-    # Layered owl plumage body (tawny-chestnut wings + scalloped cream belly)
     wings_cls_l = "owl-wing-l" if not is_day else ""
     wings_cls_r = "owl-wing-r" if not is_day else ""
     body_cls = "owl-breathe" if is_day else "owl-alert"
 
     body = (
         f'<g class="{body_cls}">'
-        # Left & right sculpted folded wings
         f'<g class="{wings_cls_l}">'
-        f'<path d="M{px - 18},324 C{px - 36},334 {px - 35},366 {px - 17},382 C{px - 11},374 {px - 11},346 {px - 18},324 Z" fill="#5c4033" stroke="#3e2a21" stroke-width="1.2"/>'
-        f'<path d="M{px - 28},344 Q{px - 22},348 {px - 16},345" fill="none" stroke="#8c6854" stroke-width="1.4" stroke-linecap="round"/>'
-        f'<path d="M{px - 29},356 Q{px - 22},360 {px - 16},357" fill="none" stroke="#8c6854" stroke-width="1.4" stroke-linecap="round"/>'
-        f'<path d="M{px - 26},368 Q{px - 21},371 {px - 16},368" fill="none" stroke="#8c6854" stroke-width="1.4" stroke-linecap="round"/>'
+        f'<path d="M{px - 18},324 C{px - 36},334 {px - 35},366 {px - 17},382 C{px - 11},374 {px - 11},346 {px - 18},324 Z" fill="#5c4033" stroke="#3e2a21" stroke-width="1.3"/>'
+        f'<path d="M{px - 28},344 Q{px - 22},348 {px - 16},345" fill="none" stroke="#8c6854" stroke-width="1.5" stroke-linecap="round"/>'
+        f'<path d="M{px - 29},356 Q{px - 22},360 {px - 16},357" fill="none" stroke="#8c6854" stroke-width="1.5" stroke-linecap="round"/>'
+        f'<path d="M{px - 26},368 Q{px - 21},371 {px - 16},368" fill="none" stroke="#8c6854" stroke-width="1.5" stroke-linecap="round"/>'
         f"</g>"
         f'<g class="{wings_cls_r}">'
-        f'<path d="M{px + 18},324 C{px + 36},334 {px + 35},366 {px + 17},382 C{px + 11},374 {px + 11},346 {px + 18},324 Z" fill="#5c4033" stroke="#3e2a21" stroke-width="1.2"/>'
-        f'<path d="M{px + 16},345 Q{px + 22},348 {px + 28},344" fill="none" stroke="#8c6854" stroke-width="1.4" stroke-linecap="round"/>'
-        f'<path d="M{px + 16},357 Q{px + 22},360 {px + 29},356" fill="none" stroke="#8c6854" stroke-width="1.4" stroke-linecap="round"/>'
-        f'<path d="M{px + 16},368 Q{px + 21},371 {px + 26},368" fill="none" stroke="#8c6854" stroke-width="1.4" stroke-linecap="round"/>'
+        f'<path d="M{px + 18},324 C{px + 36},334 {px + 35},366 {px + 17},382 C{px + 11},374 {px + 11},346 {px + 18},324 Z" fill="#5c4033" stroke="#3e2a21" stroke-width="1.3"/>'
+        f'<path d="M{px + 16},345 Q{px + 22},348 {px + 28},344" fill="none" stroke="#8c6854" stroke-width="1.5" stroke-linecap="round"/>'
+        f'<path d="M{px + 16},357 Q{px + 22},360 {px + 29},356" fill="none" stroke="#8c6854" stroke-width="1.5" stroke-linecap="round"/>'
+        f'<path d="M{px + 16},368 Q{px + 21},371 {px + 26},368" fill="none" stroke="#8c6854" stroke-width="1.5" stroke-linecap="round"/>'
         f"</g>"
-        # Warm cream feathered chest
         f'<ellipse cx="{px}" cy="354" rx="22" ry="29" fill="#efe2cc"/>'
         f'<ellipse cx="{px}" cy="356" rx="18" ry="24" fill="#f7eedc"/>'
-        # Delicate scalloped chest feather markings
-        f'<g fill="none" stroke="#b69b7a" stroke-width="1.3" stroke-linecap="round">'
+        f'<g fill="none" stroke="#b69b7a" stroke-width="1.4" stroke-linecap="round">'
         f'<path d="M{px - 12},342 Q{px - 8},346 {px - 4},342"/><path d="M{px + 4},342 Q{px + 8},346 {px + 12},342"/>'
         f'<path d="M{px - 15},352 Q{px - 10},356 {px - 5},352"/><path d="M{px - 3},353 Q{px},357 {px + 3},353"/><path d="M{px + 5},352 Q{px + 10},356 {px + 15},352"/>'
         f'<path d="M{px - 12},363 Q{px - 7},367 {px - 2},363"/><path d="M{px + 2},363 Q{px + 7},367 {px + 12},363"/>'
@@ -840,38 +798,35 @@ def render_studio_owl(is_day: bool, pal: dict[str, Any]) -> str:
         f"</g>"
     )
 
-    # Owl Head (feathered ear tufts, crisp heart-shaped facial disc, beak, day/night eyes!)
     head_cls = "owl-head-sleep" if is_day else "owl-head-active"
     if is_day:
-        # Peaceful closed crescent eyes + soft floating Zzz
         eyes = (
-            f'<path d="M{px - 14},312 Q{px - 9},317 {px - 4},312" fill="none" stroke="#3e2a21" stroke-width="2.2" stroke-linecap="round"/>'
-            f'<path d="M{px + 4},312 Q{px + 9},317 {px + 14},312" fill="none" stroke="#3e2a21" stroke-width="2.2" stroke-linecap="round"/>'
+            f'<path d="M{px - 14},312 Q{px - 9},317 {px - 4},312" fill="none" stroke="#3e2a21" stroke-width="2.4" stroke-linecap="round"/>'
+            f'<path d="M{px + 4},312 Q{px + 9},317 {px + 14},312" fill="none" stroke="#3e2a21" stroke-width="2.4" stroke-linecap="round"/>'
         )
         zzz = (
             f'<g class="zzz" style="animation-delay:0s">'
-            f'<text x="{px + 24}" y="294" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="800" fill="#cbd5e1">z</text>'
+            f'<text x="{px + 24}" y="294" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="800" fill="#f8fafc">z</text>'
             f"</g>"
-            f'<g class="zzz" style="animation-delay:-1.3s">'
-            f'<text x="{px + 34}" y="280" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14" font-weight="800" fill="#94a3b8">Z</text>'
+            f'<g class="zzz" style="animation-delay:-1.4s">'
+            f'<text x="{px + 34}" y="278" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="16" font-weight="800" fill="#cbd5e1">Z</text>'
             f"</g>"
         )
     else:
-        # Luminous wide-awake amber-gold eyes with blinking + subtle glance!
         eyes = (
             f'<g class="owl-blink">'
-            f'<circle cx="{px - 9.5}" cy="312" r="6.8" fill="#1e1712"/>'
-            f'<circle cx="{px - 9.5}" cy="312" r="5.6" fill="#f59e0b"/>'
-            f'<circle cx="{px - 9.5}" cy="312" r="3.4" fill="#fbbf24"/>'
+            f'<circle cx="{px - 9.5}" cy="312" r="7" fill="#1e1712"/>'
+            f'<circle cx="{px - 9.5}" cy="312" r="5.8" fill="#f59e0b"/>'
+            f'<circle cx="{px - 9.5}" cy="312" r="3.5" fill="#fbbf24"/>'
             f'<g class="owl-glance">'
-            f'<circle cx="{px - 9.5}" cy="312" r="2.7" fill="#0f172a"/>'
+            f'<circle cx="{px - 9.5}" cy="312" r="2.8" fill="#0f172a"/>'
             f'<circle cx="{px - 10.8}" cy="310.4" r="1.2" fill="#ffffff"/>'
             f"</g>"
-            f'<circle cx="{px + 9.5}" cy="312" r="6.8" fill="#1e1712"/>'
-            f'<circle cx="{px + 9.5}" cy="312" r="5.6" fill="#f59e0b"/>'
-            f'<circle cx="{px + 9.5}" cy="312" r="3.4" fill="#fbbf24"/>'
+            f'<circle cx="{px + 9.5}" cy="312" r="7" fill="#1e1712"/>'
+            f'<circle cx="{px + 9.5}" cy="312" r="5.8" fill="#f59e0b"/>'
+            f'<circle cx="{px + 9.5}" cy="312" r="3.5" fill="#fbbf24"/>'
             f'<g class="owl-glance">'
-            f'<circle cx="{px + 9.5}" cy="312" r="2.7" fill="#0f172a"/>'
+            f'<circle cx="{px + 9.5}" cy="312" r="2.8" fill="#0f172a"/>'
             f'<circle cx="{px + 8.2}" cy="310.4" r="1.2" fill="#ffffff"/>'
             f"</g>"
             f"</g>"
@@ -880,25 +835,224 @@ def render_studio_owl(is_day: bool, pal: dict[str, Any]) -> str:
 
     head = (
         f'<g class="{head_cls}">'
-        # Dramatic feathered ear tufts
-        f'<path d="M{px - 22},301 L{px - 28},283 L{px - 11},294 Z" fill="#5c4033" stroke="#3e2a21" stroke-width="1"/>'
+        f'<path d="M{px - 22},301 L{px - 28},283 L{px - 11},294 Z" fill="#5c4033" stroke="#3e2a21" stroke-width="1.2"/>'
         f'<path d="M{px - 22},298 L{px - 25},287 L{px - 15},294 Z" fill="#8c6854"/>'
-        f'<path d="M{px + 22},301 L{px + 28},283 L{px + 11},294 Z" fill="#5c4033" stroke="#3e2a21" stroke-width="1"/>'
+        f'<path d="M{px + 22},301 L{px + 28},283 L{px + 11},294 Z" fill="#5c4033" stroke="#3e2a21" stroke-width="1.2"/>'
         f'<path d="M{px + 22},298 L{px + 25},287 L{px + 15},294 Z" fill="#8c6854"/>'
-        # Crown & round owl head
-        f'<ellipse cx="{px}" cy="312" rx="25" ry="20" fill="#6b4c3b" stroke="#3e2a21" stroke-width="1.2"/>'
-        # Crisp heart-shaped cream facial disc
+        f'<ellipse cx="{px}" cy="312" rx="25" ry="20" fill="#6b4c3b" stroke="#3e2a21" stroke-width="1.3"/>'
         f'<path d="M{px},305 C{px - 5},296 {px - 22},298 {px - 21},313 C{px - 20},325 {px - 6},327 {px},330 C{px + 6},327 {px + 20},325 {px + 21},313 C{px + 22},298 {px + 5},296 {px},305 Z" fill="#faf3e3" stroke="#9d7b60" stroke-width="1.2"/>'
-        # Forehead V-brow plumage accent
         f'<path d="M{px - 14},301 L{px},308 L{px + 14},301" fill="none" stroke="#5c4033" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
         f"{eyes}"
-        # Sculpted golden beak
         f'<path d="M{px - 3.5},317 L{px + 3.5},317 L{px},325 Z" fill="#f59e0b" stroke="#b45309" stroke-width="0.9" stroke-linejoin="round"/>'
         f'<path d="M{px - 1.5},318 L{px + 1.5},318 L{px},322 Z" fill="#fde047"/>'
         f"</g>"
     )
 
-    return f"<g>{perch}{tail}{body}{talons}{head}{zzz}</g>"
+    # Translate internal perch point (744, 384) cleanly onto window sill right side (190, 228) at 0.66 scale
+    return (
+        f'<g transform="translate(190, 228) scale(0.66) translate(-744, -384)">'
+        f'<ellipse cx="{px}" cy="387" rx="26" ry="4" fill="#000000" opacity="0.24"/>'
+        f"{tail}{body}{talons}{head}{zzz}"
+        f"</g>"
+    )
+
+
+def render_bengal_cat(is_day: bool, pal: dict[str, Any]) -> str:
+    """
+    Sculpted Bengal Cat (golden-amber coat, two-tone dark chocolate & russet leopard rosettes,
+    cream belly, ringed black-tipped tail, emerald eyes) on a plush rug beneath the watch cabinet.
+      - Daytime (is_day=True):  Curled up peacefully sleeping with breathing & soft zzz.
+      - Nighttime (is_day=False): Wide awake & active — cycling between sitting regally (blinking
+                                  vivid emerald eyes & swishing ringed tail) and playfully batting
+                                  a rolling crimson-gold toy ball!
+    """
+    coat = "#dc9648"
+    coat_hi = "#eab063"
+    coat_sh = "#b8742e"
+    cream = "#f7ebd8"
+    spot_dark = "#381f10"
+    spot_mid = "#984f1d"
+    pink = "#e58c8a"
+    eye_g = "#22c55e"
+    eye_hi = "#4ade80"
+
+    # Plush geometric woven rug beneath watch cabinet (x=638..850, y=384..426)
+    rug = (
+        f"<g>"
+        f'<rect x="638" y="384" width="212" height="44" rx="4" fill="{pal["rug_border"]}"/>'
+        f'<rect x="644" y="389" width="200" height="34" rx="2" fill="{pal["rug_main"]}"/>'
+        f'<rect x="650" y="393" width="188" height="2" fill="{pal["rug_accent"]}" opacity="0.65"/>'
+        f'<rect x="650" y="417" width="188" height="2" fill="{pal["rug_accent"]}" opacity="0.65"/>'
+        # Rug fringes
+        + "".join(
+            f'<rect x="632" y="{y}" width="6" height="2.5" rx="1" fill="{pal["rug_accent"]}"/>'
+            f'<rect x="850" y="{y}" width="6" height="2.5" rx="1" fill="{pal["rug_accent"]}"/>'
+            for y in (388, 396, 404, 412, 420)
+        )
+        + "</g>"
+    )
+
+    if is_day:
+        # --- DAYTIME: PEACEFULLY CURLED UP SLEEPING BENGAL CAT ---
+        cat = (
+            f"<g>"
+            f'<ellipse cx="744" cy="408" rx="52" ry="9" fill="#000000" opacity="0.28"/>'
+            # Curled ringed Bengal tail wrapping around left/front
+            f'<g class="bengal-tail-sleep">'
+            f'<path d="M698,396 C680,392 678,374 696,374 C706,374 710,382 706,390" fill="none" stroke="{coat}" stroke-width="9" stroke-linecap="round"/>'
+            f'<path d="M692,394 L696,387 M684,386 L692,383 M687,376 L693,380" stroke="{spot_dark}" stroke-width="2.6" stroke-linecap="round"/>'
+            f'<circle cx="704" cy="382" r="4.5" fill="{spot_dark}"/>'
+            f"</g>"
+            # Breathing curled golden spotted body
+            f'<g class="bengal-breathe">'
+            f'<path d="M696,403 C694,376 720,360 752,364 C776,367 788,386 782,404 C766,410 714,410 696,403 Z" fill="{coat}" stroke="{coat_sh}" stroke-width="1.2"/>'
+            f'<path d="M708,370 C724,363 748,363 764,370 C752,374 726,374 708,370 Z" fill="{coat_hi}" opacity="0.55"/>'
+            # Cream tucked belly & front paws
+            f'<ellipse cx="738" cy="403" rx="24" ry="6" fill="{cream}"/>'
+            f'<ellipse cx="778" cy="404" rx="11" ry="5" fill="{cream}" stroke="{coat_sh}" stroke-width="0.8"/>'
+            # Signature two-tone Bengal leopard rosettes across back!
+            f'<ellipse cx="716" cy="384" rx="7" ry="5" transform="rotate(-12 716 384)" fill="{spot_mid}" stroke="{spot_dark}" stroke-width="2"/>'
+            f'<ellipse cx="733" cy="376" rx="8" ry="5.2" transform="rotate(8 733 376)" fill="{spot_mid}" stroke="{spot_dark}" stroke-width="2"/>'
+            f'<ellipse cx="751" cy="379" rx="7.2" ry="5" transform="rotate(-8 751 379)" fill="{spot_mid}" stroke="{spot_dark}" stroke-width="2"/>'
+            f'<ellipse cx="724" cy="393" rx="6" ry="4" fill="{spot_mid}" stroke="{spot_dark}" stroke-width="1.8"/>'
+            f'<ellipse cx="744" cy="391" rx="6.5" ry="4.2" fill="{spot_mid}" stroke="{spot_dark}" stroke-width="1.8"/>'
+            f'<circle cx="707" cy="392" r="2.8" fill="{spot_dark}"/>'
+            # Sleeping Bengal head resting on cream paws
+            f'<g transform="translate(772, 386)">'
+            # Triangular ears with dark tips & pink insides
+            f'<path d="M-12,-10 L-16,-24 L-3,-15 Z" fill="{coat}" stroke="{spot_dark}" stroke-width="1.1"/>'
+            f'<path d="M-12,-12 L-14,-20 L-6,-14 Z" fill="{pink}" opacity="0.8"/>'
+            f'<path d="M12,-10 L16,-24 L3,-15 Z" fill="{coat}" stroke="{spot_dark}" stroke-width="1.1"/>'
+            f'<path d="M12,-12 L14,-20 L6,-14 Z" fill="{pink}" opacity="0.8"/>'
+            # Head oval
+            f'<ellipse cx="0" cy="0" rx="18" ry="14" fill="{coat_hi}" stroke="{coat_sh}" stroke-width="1.1"/>'
+            # Forehead M-stripes & cheek markings
+            f'<path d="M-5,-11 L-3,-6 M0,-12 L0,-6 M5,-11 L3,-6" stroke="{spot_dark}" stroke-width="1.6" stroke-linecap="round"/>'
+            f'<path d="M-15,0 L-10,1 M15,0 L10,1" stroke="{spot_dark}" stroke-width="1.3" stroke-linecap="round"/>'
+            # Cream muzzle & whisker pads
+            f'<ellipse cx="0" cy="7" rx="8.5" ry="5.5" fill="{cream}"/>'
+            # Peacefully closed sleeping eyes
+            f'<path d="M-10,-1 Q-6,3 -2,-1" fill="none" stroke="{spot_dark}" stroke-width="2" stroke-linecap="round"/>'
+            f'<path d="M2,-1 Q6,3 10,-1" fill="none" stroke="{spot_dark}" stroke-width="2" stroke-linecap="round"/>'
+            # Terracotta nose
+            f'<polygon points="-2.5,4 2.5,4 0,7" fill="{pink}" stroke="{spot_dark}" stroke-width="0.6"/>'
+            f"</g>"
+            f"</g>"
+            # Soft floating Zzz
+            f'<g class="zzz" style="animation-delay:0s">'
+            f'<text x="795" y="366" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="800" fill="#e2e8f0">z</text>'
+            f"</g>"
+            f'<g class="zzz" style="animation-delay:-1.5s">'
+            f'<text x="806" y="352" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14" font-weight="800" fill="#cbd5e1">Z</text>'
+            f"</g>"
+            f"</g>"
+        )
+    else:
+        # --- NIGHTTIME: WIDE-AWAKE ACTIVE BENGAL CAT (SITTING + PLAYFUL POUNCE LOOP!) ---
+        # Pose A: Regal upright seated Bengal cat with blinking emerald eyes & swishing ringed tail
+        pose_sit = (
+            f'<g class="bengal-sit">'
+            f'<ellipse cx="738" cy="408" rx="38" ry="8" fill="#000000" opacity="0.28"/>'
+            # Swishing ringed tail curving up on the left
+            f'<g class="bengal-tail-sit">'
+            f'<path d="M712,398 C684,398 672,374 684,350 C688,342 695,342 694,350" fill="none" stroke="{coat}" stroke-width="8.5" stroke-linecap="round"/>'
+            f'<path d="M698,395 L702,388 M684,386 L692,382 M679,372 L687,372 M680,358 L688,361" stroke="{spot_dark}" stroke-width="2.5" stroke-linecap="round"/>'
+            f'<circle cx="691" cy="347" r="4.5" fill="{spot_dark}"/>'
+            f"</g>"
+            # Athletic upright seated body
+            f'<path d="M712,404 C706,374 714,344 738,342 C762,344 768,374 762,404 Z" fill="{coat}" stroke="{coat_sh}" stroke-width="1.2"/>'
+            # Cream chest with iconic Bengal dark necklace bars
+            f'<path d="M726,348 C722,368 724,394 738,402 C752,394 754,368 750,348 Z" fill="{cream}"/>'
+            f'<path d="M729,356 Q738,360 747,356 M728,364 Q738,368 748,364" fill="none" stroke="{spot_dark}" stroke-width="1.8" stroke-linecap="round"/>'
+            # Leopard rosettes on shoulders & flanks
+            f'<ellipse cx="718" cy="370" rx="5.5" ry="4.2" fill="{spot_mid}" stroke="{spot_dark}" stroke-width="1.8"/>'
+            f'<ellipse cx="718" cy="385" rx="6" ry="4.5" fill="{spot_mid}" stroke="{spot_dark}" stroke-width="1.8"/>'
+            f'<ellipse cx="757" cy="374" rx="5.2" ry="4" fill="{spot_mid}" stroke="{spot_dark}" stroke-width="1.8"/>'
+            f'<ellipse cx="756" cy="389" rx="5.5" ry="4" fill="{spot_mid}" stroke="{spot_dark}" stroke-width="1.8"/>'
+            # Striped front legs & neat cream paws
+            f'<rect x="725" y="388" width="9" height="17" rx="4" fill="{coat_hi}" stroke="{coat_sh}" stroke-width="0.9"/>'
+            f'<rect x="742" y="388" width="9" height="17" rx="4" fill="{coat_hi}" stroke="{coat_sh}" stroke-width="0.9"/>'
+            f'<line x1="726" y1="394" x2="733" y2="394" stroke="{spot_dark}" stroke-width="1.6"/>'
+            f'<line x1="743" y1="394" x2="750" y2="394" stroke="{spot_dark}" stroke-width="1.6"/>'
+            f'<ellipse cx="729.5" cy="405" rx="5.5" ry="3.5" fill="{cream}"/>'
+            f'<ellipse cx="746.5" cy="405" rx="5.5" ry="3.5" fill="{cream}"/>'
+            # Alert Bengal head with vivid glowing emerald eyes
+            f'<g transform="translate(738, 330)">'
+            f'<path d="M-13,-8 L-18,-25 L-3,-14 Z" fill="{coat}" stroke="{spot_dark}" stroke-width="1.2"/>'
+            f'<path d="M-12,-10 L-15,-21 L-6,-13 Z" fill="{pink}" opacity="0.8"/>'
+            f'<path d="M13,-8 L18,-25 L3,-14 Z" fill="{coat}" stroke="{spot_dark}" stroke-width="1.2"/>'
+            f'<path d="M12,-10 L15,-21 L6,-13 Z" fill="{pink}" opacity="0.8"/>'
+            f'<ellipse cx="0" cy="0" rx="18" ry="15" fill="{coat_hi}" stroke="{coat_sh}" stroke-width="1.1"/>'
+            f'<path d="M-6,-12 L-3,-6 M0,-13 L0,-6 M6,-12 L3,-6" stroke="{spot_dark}" stroke-width="1.7" stroke-linecap="round"/>'
+            f'<path d="M-16,1 L-10,2 M16,1 L10,2" stroke="{spot_dark}" stroke-width="1.4" stroke-linecap="round"/>'
+            f'<ellipse cx="0" cy="8" rx="9" ry="5.5" fill="{cream}"/>'
+            f'<g class="bengal-blink">'
+            f'<ellipse cx="-7" cy="-1" rx="4.2" ry="3.8" fill="{spot_dark}"/>'
+            f'<ellipse cx="-7" cy="-1" rx="3.4" ry="3.1" fill="{eye_g}"/>'
+            f'<ellipse cx="-7" cy="-1" rx="1.2" ry="2.7" fill="#0b0f17"/>'
+            f'<circle cx="-8.2" cy="-2.2" r="0.9" fill="#ffffff"/>'
+            f'<ellipse cx="7" cy="-1" rx="4.2" ry="3.8" fill="{spot_dark}"/>'
+            f'<ellipse cx="7" cy="-1" rx="3.4" ry="3.1" fill="{eye_g}"/>'
+            f'<ellipse cx="7" cy="-1" rx="1.2" ry="2.7" fill="#0b0f17"/>'
+            f'<circle cx="5.8" cy="-2.2" r="0.9" fill="#ffffff"/>'
+            f"</g>"
+            f'<polygon points="-2.5,5 2.5,5 0,8" fill="{pink}" stroke="{spot_dark}" stroke-width="0.6"/>'
+            f'<path d="M-3,10 Q0,12 3,10" fill="none" stroke="{spot_dark}" stroke-width="1.1" stroke-linecap="round"/>'
+            f"</g>"
+            f"</g>"
+        )
+
+        # Pose B: Playful crouched Bengal cat swatting a rolling ball on the rug!
+        pose_play = (
+            f'<g class="bengal-play">'
+            f'<ellipse cx="744" cy="408" rx="48" ry="8" fill="#000000" opacity="0.28"/>'
+            # High excited wagging ringed tail
+            f'<g class="bengal-tail-play">'
+            f'<path d="M708,382 C692,366 688,342 700,330" fill="none" stroke="{coat}" stroke-width="8" stroke-linecap="round"/>'
+            f'<path d="M699,372 L706,368 M693,358 L701,356 M692,344 L700,344" stroke="{spot_dark}" stroke-width="2.4" stroke-linecap="round"/>'
+            f'<circle cx="700" cy="330" r="4.5" fill="{spot_dark}"/>'
+            f"</g>"
+            # Crouched athletic spotted torso
+            f'<path d="M702,398 C704,372 726,364 756,374 C772,380 778,392 770,402 C748,406 716,406 702,398 Z" fill="{coat}" stroke="{coat_sh}" stroke-width="1.2"/>'
+            f'<ellipse cx="722" cy="382" rx="6.5" ry="4.5" fill="{spot_mid}" stroke="{spot_dark}" stroke-width="1.9"/>'
+            f'<ellipse cx="740" cy="381" rx="7" ry="4.8" fill="{spot_mid}" stroke="{spot_dark}" stroke-width="1.9"/>'
+            f'<ellipse cx="755" cy="388" rx="6" ry="4.2" fill="{spot_mid}" stroke="{spot_dark}" stroke-width="1.8"/>'
+            f'<ellipse cx="712" cy="403" rx="9" ry="4.5" fill="{cream}"/>'
+            # Batting spotted front paw reaching toward toy ball!
+            f'<g class="bengal-bat">'
+            f'<path d="M764,392 L788,396" stroke="{coat_hi}" stroke-width="8" stroke-linecap="round"/>'
+            f'<line x1="774" y1="391" x2="774" y2="397" stroke="{spot_dark}" stroke-width="2"/>'
+            f'<circle cx="790" cy="396" r="4.5" fill="{cream}"/>'
+            f"</g>"
+            # Focused Bengal head locked onto the ball
+            f'<g transform="translate(772, 368)">'
+            f'<path d="M-11,-9 L-15,-23 L-2,-14 Z" fill="{coat}" stroke="{spot_dark}" stroke-width="1.1"/>'
+            f'<path d="M11,-9 L15,-23 L2,-14 Z" fill="{coat}" stroke="{spot_dark}" stroke-width="1.1"/>'
+            f'<ellipse cx="0" cy="0" rx="16.5" ry="13.5" fill="{coat_hi}" stroke="{coat_sh}" stroke-width="1.1"/>'
+            f'<path d="M-5,-11 L-3,-6 M0,-12 L0,-6 M5,-11 L3,-6" stroke="{spot_dark}" stroke-width="1.6" stroke-linecap="round"/>'
+            f'<ellipse cx="2" cy="7" rx="8" ry="5" fill="{cream}"/>'
+            f'<ellipse cx="-4" cy="-1" rx="3.8" ry="3.5" fill="{spot_dark}"/>'
+            f'<ellipse cx="-4" cy="-1" rx="3" ry="2.8" fill="{eye_hi}"/>'
+            f'<circle cx="-3" cy="-1" r="1.4" fill="#0b0f17"/>'
+            f'<ellipse cx="8" cy="-1" rx="3.8" ry="3.5" fill="{spot_dark}"/>'
+            f'<ellipse cx="8" cy="-1" rx="3" ry="2.8" fill="{eye_hi}"/>'
+            f'<circle cx="9" cy="-1" r="1.4" fill="#0b0f17"/>'
+            f'<polygon points="0,4 4.5,4 2.2,7" fill="{pink}" stroke="{spot_dark}" stroke-width="0.6"/>'
+            f"</g>"
+            f"</g>"
+        )
+
+        # Rolling crimson-gold toy ball on the rug!
+        ball = (
+            f'<g class="ball-roll">'
+            f'<circle cx="808" cy="402" r="7.5" fill="#e11d48" stroke="#881337" stroke-width="1"/>'
+            f'<path d="M803,397 Q808,402 813,398" fill="none" stroke="#fda4af" stroke-width="1.4" stroke-linecap="round"/>'
+            f'<circle cx="805.5" cy="399" r="1.6" fill="#fef08a" opacity="0.85"/>'
+            f"</g>"
+        )
+        cat = pose_sit + pose_play + ball
+
+    return f"<g>{rug}{cat}</g>"
 
 
 def build_pixel_room_svg(
@@ -971,12 +1125,6 @@ def build_pixel_room_svg(
     .sway {{ transform-origin: 22px 82px; animation: sway 5.4s ease-in-out infinite; }}
     @keyframes sway {{ 0%,100% {{ transform: rotate(0deg); }} 50% {{ transform: rotate(2.2deg); }} }}
 
-    /* Live continuous clock hands */
-    .sec-hand {{ animation: sweep 60s linear infinite; }}
-    .min-hand {{ animation: sweep 3600s linear infinite; }}
-    .hour-hand {{ animation: sweep 43200s linear infinite; }}
-    @keyframes sweep {{ from {{ transform: rotate(0deg); }} to {{ transform: rotate(360deg); }} }}
-
     /* All 4 luxury watches rotating continuously in sync */
     .watch-spin {{ animation: watchSpin 10s linear infinite; }}
     @keyframes watchSpin {{ from {{ transform: rotate(0deg); }} to {{ transform: rotate(360deg); }} }}
@@ -1003,6 +1151,33 @@ def build_pixel_room_svg(
     @keyframes wingL {{ 0%, 72%, 100% {{ transform: rotate(0deg); }} 80% {{ transform: rotate(10deg); }} 88% {{ transform: rotate(-2deg); }} }}
     .owl-wing-r {{ transform-origin: 762px 330px; animation: wingR 8.5s ease-in-out infinite; }}
     @keyframes wingR {{ 0%, 72%, 100% {{ transform: rotate(0deg); }} 80% {{ transform: rotate(-10deg); }} 88% {{ transform: rotate(2deg); }} }}
+
+    /* Bengal Cat animations (daytime sleeping vs nighttime active choreography) */
+    .bengal-breathe {{ transform-origin: 744px 404px; animation: catBr 3.8s ease-in-out infinite; }}
+    @keyframes catBr {{ 0%,100% {{ transform: scaleY(1); }} 50% {{ transform: scaleY(1.045); }} }}
+    .bengal-tail-sleep {{ transform-origin: 702px 394px; animation: bTailSlp 4.4s ease-in-out infinite; }}
+    @keyframes bTailSlp {{ 0%,100% {{ transform: rotate(0deg); }} 50% {{ transform: rotate(-8deg); }} }}
+    .bengal-sit {{ animation: bPoseSit 18s steps(1) infinite; }}
+    @keyframes bPoseSit {{ 0%, 51.9% {{ opacity: 1; }} 52%, 91.9% {{ opacity: 0; }} 92%, 100% {{ opacity: 1; }} }}
+    .bengal-play {{ animation: bPosePlay 18s steps(1) infinite; }}
+    @keyframes bPosePlay {{ 0%, 51.9% {{ opacity: 0; }} 52%, 91.9% {{ opacity: 1; }} 92%, 100% {{ opacity: 0; }} }}
+    .bengal-tail-sit {{ transform-origin: 712px 396px; animation: bTailSit 2.6s ease-in-out infinite; }}
+    @keyframes bTailSit {{ 0%,100% {{ transform: rotate(0deg); }} 50% {{ transform: rotate(12deg); }} }}
+    .bengal-tail-play {{ transform-origin: 708px 382px; animation: bTailPlay 1.2s ease-in-out infinite; }}
+    @keyframes bTailPlay {{ 0%,100% {{ transform: rotate(-10deg); }} 50% {{ transform: rotate(12deg); }} }}
+    .bengal-blink {{ animation: bBlink 3.8s steps(1) infinite; }}
+    @keyframes bBlink {{ 0%, 92%, 100% {{ opacity: 1; }} 94%, 97% {{ opacity: 0.08; }} }}
+    .bengal-bat {{ transform-origin: 764px 392px; animation: bBat 0.95s ease-in-out infinite; }}
+    @keyframes bBat {{ 0%,100% {{ transform: rotate(0deg); }} 50% {{ transform: rotate(-14deg) translateX(3px); }} }}
+    .ball-roll {{ animation: ballRoll 18s ease-in-out infinite; }}
+    @keyframes ballRoll {{
+      0%, 52% {{ transform: translateX(0px); }}
+      58% {{ transform: translateX(18px); }}
+      65% {{ transform: translateX(6px); }}
+      74% {{ transform: translateX(22px); }}
+      84% {{ transform: translateX(10px); }}
+      92%, 100% {{ transform: translateX(0px); }}
+    }}
     .zzz {{ animation: zzz 3.4s ease-out infinite; }}
     @keyframes zzz {{ 0% {{ transform: translate(0px, 0px); opacity: 0; }} 28% {{ opacity: 0.9; }} 100% {{ transform: translate(6px, -16px); opacity: 0; }} }}
 
@@ -1162,8 +1337,8 @@ def build_pixel_room_svg(
       <path d="M 8.6,-1.6 C 8.6,-5.1 11.4,-6.8 11.6,-6.9 C 9.9,-9.3 7.4,-9.6 6.5,-9.7 C 4.3,-9.9 2.2,-8.4 1.1,-8.4 C 0.0,-8.4 -1.7,-9.7 -3.5,-9.6 C -5.8,-9.6 -8.0,-8.2 -9.2,-6.1 C -11.7,-1.8 -9.8,4.6 -7.4,8.1 C -6.2,9.8 -4.8,11.7 -3.0,11.6 C -1.2,11.5 -0.5,10.5 1.7,10.5 C 3.8,10.5 4.4,11.6 6.3,11.6 C 8.2,11.5 9.4,9.8 10.6,8.1 C 12.0,6.1 12.5,4.2 12.6,4.1 C 12.5,4.0 8.6,2.5 8.6,-1.6 Z"/>
     </g>
 
-    <!-- Small Minimalist Horology Wall Clock (live Coimbatore IST time) -->
-    {render_wall_clock(weather, pal)}
+    <!-- Small Framed B&W Portrait of Keshav -->
+    {render_framed_portrait(pal)}
 
     <!-- Weather Plaque above Mac -->
     <rect x="404" y="42" width="188" height="44" rx="7" fill="{pal["card_bg"]}" stroke="{pal["card_border"]}" stroke-width="1.2"/>
@@ -1174,8 +1349,11 @@ def build_pixel_room_svg(
     <!-- Luxury 4-Bay Continuous Watch Collection Cabinet -->
     {render_watch_winder_cabinet(pal)}
 
-    <!-- Studio Owl (sleeps during daytime, wide awake & active at night!) -->
-    {render_studio_owl(weather["is_day"], pal)}
+    <!-- Studio Owl perched on the wooden window sill (sleeps by day, awake by night) -->
+    {render_windowsill_owl(weather["is_day"])}
+
+    <!-- Bengal Cat on plush rug beneath watch cabinet (sleeps by day, active by night) -->
+    {render_bengal_cat(weather["is_day"], pal)}
 
     <!-- macOS Terminal Header & Scrolling Commits -->
     <text x="352" y="162" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="8.5" font-weight="700" fill="#94a3b8">keshav@mac — git log --oneline</text>
@@ -1288,7 +1466,7 @@ def build_studio_about_svg(
         f'{profile["location"]}  ·  {profile["company"]}  ·  '
         f'{profile["followers"]} followers  ·  {profile["public_repos"]} repositories'
     )
-    weather_pill = f'{weather["city"]} · {weather["temp_c"]}°C · {weather["time_str"]} IST'
+    weather_pill = f'{weather["city"]} · {weather["temp_c"]}°C · {weather["label"]}'
     pill_w = max(195, int(len(weather_pill) * 7.6 + 38))
     pill_x = 880 - 22 - pill_w
 
