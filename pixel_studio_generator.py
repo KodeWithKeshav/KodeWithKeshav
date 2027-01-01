@@ -816,14 +816,16 @@ def render_arc_reactor_and_conduits(pal: dict[str, Any]) -> str:
     conduit_paths = [
         # 1. Straight down into Apple Mac display
         "M336,98 L336,124",
-        # 2. Right into @KodeWithKeshav status plaque
+        # 2. Right into electronic HUD status display
         "M366,68 L404,68",
         # 3. Right & along ceiling cornice straight into 3-Watch Showcase
         "M366,68 L388,68 L388,21 L744,21 L744,36",
         # 4. Watch Showcase down into spinning Vinyl Turntable
         "M696,124 L696,158",
-        # 5. Left to acoustic wall seam & down to desk/lamp power bus
+        # 5. Left to acoustic wall seam & down to desk power bus
         "M306,68 L270,68 L270,298 L254,298",
+        # 6. Branch from acoustic seam straight into Hall-of-Armor capsule canopy
+        "M270,256 L176,256",
     ]
 
     conduits_svg: list[str] = []
@@ -843,7 +845,7 @@ def render_arc_reactor_and_conduits(pal: dict[str, Any]) -> str:
     nodes = [
         (336, 124), (388, 68), (404, 68), (388, 21),
         (744, 21), (744, 36), (696, 124), (696, 158),
-        (270, 68), (270, 298),
+        (270, 68), (270, 256), (176, 256), (270, 298),
     ]
     nodes_svg = "".join(
         f'<circle cx="{nx}" cy="{ny}" r="2.6" fill="#0e1726" stroke="#22d3ee" stroke-width="1"/>'
@@ -1026,121 +1028,208 @@ def render_windowsill_owl(is_day: bool) -> str:
     )
 
 
-def render_aesthetic_credenza(pal: dict[str, Any]) -> str:
+def render_electronic_hud_display(
+    profile: dict[str, Any],
+    weather: dict[str, Any],
+    pal: dict[str, Any],
+) -> str:
     """
-    Mid-century aesthetic interior corner beneath the window (SVG coords x=32..214, y=258..404):
-      - Fluted walnut low credenza on tapered legs with brushed-brass ferrules and pulls
-      - Left: Ribbed Noguchi Akari-style rice-paper & stone table lamp with soft warm halo
-      - Center: Sculptural matte ceramic vase with gently swaying eucalyptus botanical stems
-      - Right: Stacked linen art books topped with a softly flickering amber-glass candle
+    Animated Stark-inspired electronic OLED telemetry display (x=404..596, y=38..90):
+      - Brushed titanium housing with glowing cyan corner brackets and glass scanlines
+      - Animated horizontal holographic scanner sweep across the display
+      - Live blinking status dot + 4 animated telemetry equalizer bars
+      - Crisp luminous @KodeWithKeshav handle + live Coimbatore temperature & weather readout
     """
     gid = pal["card_bg"].lstrip("#")
+    clip_hud = f"hud-disp-clip-{gid}"
+    weather_line = f'{weather["city"].upper()} · {weather["temp_c"]}°C · {weather["label"].upper()}'
+
+    # Faint OLED horizontal scanlines
+    scanlines = "".join(
+        f'<line x1="408" y1="{sy}" x2="592" y2="{sy}" stroke="#22d3ee" stroke-opacity="0.06" stroke-width="1"/>'
+        for sy in range(43, 87, 4)
+    )
+
     return (
         f"<g>"
         f"<defs>"
-        f'<radialGradient id="akari-glow-{gid}">'
-        f'<stop offset="0%" stop-color="#fde68a" stop-opacity="0.38"/>'
-        f'<stop offset="55%" stop-color="#fbbf24" stop-opacity="0.13"/>'
-        f'<stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>'
-        f"</radialGradient>"
-        f'<radialGradient id="candle-glow-{gid}">'
-        f'<stop offset="0%" stop-color="#fde047" stop-opacity="0.42"/>'
-        f'<stop offset="60%" stop-color="#f59e0b" stop-opacity="0.12"/>'
-        f'<stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>'
-        f"</radialGradient>"
+        f'<clipPath id="{clip_hud}"><rect x="408" y="42" width="184" height="44" rx="4"/></clipPath>'
+        f'<linearGradient id="hud-sweep-{gid}" x1="0" y1="0" x2="1" y2="0">'
+        f'<stop offset="0%" stop-color="#22d3ee" stop-opacity="0"/>'
+        f'<stop offset="50%" stop-color="#67e8f9" stop-opacity="0.28"/>'
+        f'<stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>'
+        f"</linearGradient>"
+        f"</defs>"
+        # Drop shadow & brushed dark titanium bezel
+        f'<rect x="406" y="41" width="192" height="52" rx="7" fill="#000000" opacity="0.34"/>'
+        f'<rect x="404" y="38" width="192" height="52" rx="7" fill="#18202e" stroke="#3b4963" stroke-width="1.4"/>'
+        # Corner cyan HUD frame accents
+        f'<path d="M406,48 L406,40 L414,40 M586,40 L594,40 L594,48 M406,80 L406,88 L414,88 M586,88 L594,88 L594,80" fill="none" stroke="#22d3ee" stroke-width="1.4" stroke-linecap="round"/>'
+        # Dark OLED visor panel
+        f'<rect x="408" y="42" width="184" height="44" rx="4" fill="#060d17" stroke="#0e7490" stroke-width="0.9"/>'
+        f'<g clip-path="url(#{clip_hud})">'
+        f"{scanlines}"
+        # Animated holographic horizontal scanner sweep!
+        f'<rect class="hud-scan" x="370" y="42" width="44" height="44" fill="url(#hud-sweep-{gid})"/>'
+        # Top telemetry header strip: live pulsing green/cyan dot + mini telemetry equalizer bars
+        f'<circle class="hud-dot" cx="417" cy="51" r="2.3" fill="#34d399"/>'
+        f'<text x="424" y="53.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="6.2" font-weight="700" fill="#22d3ee" letter-spacing="0.9">ONLINE</text>'
+        # 4 animated mini telemetry equalizer bars (top-right)
+        f'<rect class="eq1" x="567" y="47" width="2.5" height="8" rx="0.8" fill="#22d3ee"/>'
+        f'<rect class="eq2" x="572" y="47" width="2.5" height="8" rx="0.8" fill="#34d399"/>'
+        f'<rect class="eq3" x="577" y="47" width="2.5" height="8" rx="0.8" fill="#22d3ee"/>'
+        f'<rect class="eq4" x="582" y="47" width="2.5" height="8" rx="0.8" fill="#67e8f9"/>'
+        # Crisp luminous @KodeWithKeshav readout
+        f'<text x="500" y="66.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" font-weight="800" fill="#ecfeff" text-anchor="middle" letter-spacing="1.1">@{esc(profile["login"])}</text>'
+        # Live Coimbatore temperature & weather readout (generous margins for any weather string)
+        f'<text x="500" y="80" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="7.4" font-weight="700" fill="#38bdf8" text-anchor="middle" letter-spacing="0.4">{esc(weather_line)}</text>'
+        # Subtle glass visor sheen
+        f'<polygon points="408,42 444,42 408,74" fill="#ffffff" opacity="0.045"/>'
+        f"</g>"
+        f"</g>"
+    )
+
+
+def render_ironman_capsule(pal: dict[str, Any]) -> str:
+    """
+    Tall Stark Hall-of-Armor cylindrical glass containment capsule housing a sculpted
+    crimson-and-gold Iron Man suit (SVG coords x=58..182, y=246..414), powered directly
+    by the wall Arc Reactor with overhead spotlight cone, animated diagnostic scan ring,
+    and glowing suit eyes & chest Arc Reactor!
+    """
+    gid = pal["card_bg"].lstrip("#")
+    clip_pod = f"pod-clip-{gid}"
+    cx = 120
+
+    return (
+        f"<g>"
+        f"<defs>"
+        f'<clipPath id="{clip_pod}"><rect x="73" y="266" width="94" height="128" rx="4"/></clipPath>'
+        f'<linearGradient id="pod-beam-{gid}" x1="0" y1="0" x2="0" y2="1">'
+        f'<stop offset="0%" stop-color="#67e8f9" stop-opacity="0.34"/>'
+        f'<stop offset="55%" stop-color="#22d3ee" stop-opacity="0.09"/>'
+        f'<stop offset="100%" stop-color="#22d3ee" stop-opacity="0.22"/>'
+        f"</linearGradient>"
+        f'<linearGradient id="pod-glass-{gid}" x1="0" y1="0" x2="1" y2="0">'
+        f'<stop offset="0%" stop-color="#bae6fd" stop-opacity="0.22"/>'
+        f'<stop offset="18%" stop-color="#0f172a" stop-opacity="0.45"/>'
+        f'<stop offset="50%" stop-color="#0b1322" stop-opacity="0.35"/>'
+        f'<stop offset="82%" stop-color="#0f172a" stop-opacity="0.45"/>'
+        f'<stop offset="100%" stop-color="#bae6fd" stop-opacity="0.22"/>'
+        f"</linearGradient>"
         f"</defs>"
 
-        # Floor shadow beneath credenza
-        f'<ellipse cx="122" cy="402" rx="90" ry="6" fill="#000000" opacity="0.30"/>'
+        # Floor shadow beneath pedestal
+        f'<ellipse cx="{cx}" cy="414" rx="64" ry="7" fill="#000000" opacity="0.38"/>'
 
-        # === MID-CENTURY FLUTED WALNUT CREDENZA (x=36..208, y=330..400) ===
+        # === STEPPED ILLUMINATED TITANIUM PEDESTAL BASE (y=392..413) ===
+        f'<rect x="60" y="401" width="120" height="12" rx="4" fill="#18202e" stroke="#475569" stroke-width="1.3"/>'
+        f'<rect x="66" y="393" width="108" height="10" rx="3" fill="#253044" stroke="#64748b" stroke-width="1.1"/>'
+        # Glowing cyan floor illumination ring inside the capsule base
+        f'<ellipse cx="{cx}" cy="394" rx="42" ry="4" fill="#22d3ee" opacity="0.42"/>'
+        f'<ellipse cx="{cx}" cy="394" rx="32" ry="2.4" fill="#a5f3fc" opacity="0.72"/>'
+        # Small cyan status LEDs on pedestal front
+        f'<rect x="102" y="406" width="36" height="2.4" rx="1.2" fill="#22d3ee" opacity="0.85"/>'
+
+        # === CYLINDRICAL GLASS CAPSULE INTERIOR (x=73..167, y=266..394) ===
+        f'<g clip-path="url(#{clip_pod})">'
+        # Dark recessed back chamber & volumetric cyan spotlight cone
+        f'<rect x="73" y="266" width="94" height="128" fill="#09101c"/>'
+        f'<rect x="73" y="266" width="94" height="128" fill="url(#pod-beam-{gid})"/>'
+        # Vertical chamber back-rib lighting slots
+        f'<rect x="86" y="270" width="2" height="120" fill="#164e63" opacity="0.55"/>'
+        f'<rect x="152" y="270" width="2" height="120" fill="#164e63" opacity="0.55"/>'
+        f'<line x1="73" y1="304" x2="167" y2="304" stroke="#1e293b" stroke-width="0.8"/>'
+        f'<line x1="73" y1="348" x2="167" y2="348" stroke="#1e293b" stroke-width="0.8"/>'
+
+        # === SCULPTED IRON MAN ARMOR SUIT (Mark LXXXV Crimson & Gold, cx=120, y=276..392) ===
         f"<g>"
-        # Tapered angled walnut legs with brushed-brass tips
-        f'<polygon points="48,384 55,384 49,400 44,400" fill="{pal["cab_wood"]}"/>'
-        f'<polygon points="45,395 50.8,395 49,400 44,400" fill="{pal["cab_trim"]}"/>'
-        f'<polygon points="189,384 196,384 200,400 195,400" fill="{pal["cab_wood"]}"/>'
-        f'<polygon points="193.2,395 199,395 200,400 195,400" fill="{pal["cab_trim"]}"/>'
-        # Main credenza cabinet body
-        f'<rect x="36" y="330" width="172" height="55" rx="4" fill="{pal["cab_wood"]}" stroke="{pal["cab_wood_hi"]}" stroke-width="1.6"/>'
-        # Top chamfered walnut slab
-        f'<rect x="34" y="328" width="176" height="6" rx="2" fill="{pal["desk_top"]}" stroke="{pal["cab_wood_hi"]}" stroke-width="0.8"/>'
-        # Left & right fluted-wood recessed cabinet doors
-        f'<rect x="42" y="338" width="77" height="41" rx="2" fill="{pal["desk_edge"]}" stroke="{pal["cab_wood_hi"]}" stroke-width="0.9"/>'
-        f'<rect x="125" y="338" width="77" height="41" rx="2" fill="{pal["desk_edge"]}" stroke="{pal["cab_wood_hi"]}" stroke-width="0.9"/>'
-        # Subtle vertical fluted wood slats on cabinet doors
-        + "".join(
-            f'<line x1="{fx}" y1="340" x2="{fx}" y2="377" stroke="{pal["cab_wood"]}" stroke-width="1.6"/>'
-            for fx in list(range(48, 114, 7)) + list(range(131, 197, 7))
-        )
-        # Minimalist brushed-brass circular door knobs
-        + f'<circle cx="111" cy="358.5" r="2.6" fill="{pal["cab_trim"]}" stroke="#785c1b" stroke-width="0.6"/>'
-        f'<circle cx="133" cy="358.5" r="2.6" fill="{pal["cab_trim"]}" stroke="#785c1b" stroke-width="0.6"/>'
+        # Armored Boots & Shins (Crimson & Gold)
+        f'<path d="M104,358 L115,358 L114,387 L101,389 L102,380 Z" fill="#b91c1c" stroke="#7f1d1d" stroke-width="0.9"/>'
+        f'<path d="M125,358 L136,358 L138,380 L139,389 L126,387 Z" fill="#b91c1c" stroke="#7f1d1d" stroke-width="0.9"/>'
+        # Gold shin guards & knee caps
+        f'<rect x="106" y="357" width="8" height="7" rx="2" fill="#eab308" stroke="#a16207" stroke-width="0.6"/>'
+        f'<rect x="126" y="357" width="8" height="7" rx="2" fill="#eab308" stroke="#a16207" stroke-width="0.6"/>'
+        f'<rect x="100" y="387" width="15" height="5" rx="2" fill="#991b1b" stroke="#450a0a" stroke-width="0.7"/>'
+        f'<rect x="125" y="387" width="15" height="5" rx="2" fill="#991b1b" stroke="#450a0a" stroke-width="0.7"/>'
+
+        # Armored Thighs (Iconic Gold upper-leg plates + Crimson inner armor)
+        f'<path d="M104,337 L117,338 L116,359 L104,358 Z" fill="#eab308" stroke="#a16207" stroke-width="0.8"/>'
+        f'<path d="M123,338 L136,337 L136,358 L124,359 Z" fill="#eab308" stroke="#a16207" stroke-width="0.8"/>'
+        f'<rect x="115" y="338" width="10" height="8" rx="2" fill="#991b1b"/>'
+        # Waist / Hip armor belt
+        f'<polygon points="105,332 135,332 132,341 108,341" fill="#dc2626" stroke="#7f1d1d" stroke-width="0.8"/>'
+        f'<rect x="114" y="333" width="12" height="4" rx="1" fill="#facc15"/>'
+
+        # Armored Arms & Gauntlets (heroic display stance)
+        # Left arm
+        f'<path d="M97,306 L104,306 L102,328 L94,327 Z" fill="#eab308" stroke="#a16207" stroke-width="0.8"/>'
+        f'<path d="M94,326 L102,327 L99,349 L91,348 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="0.8"/>'
+        f'<circle cx="95" cy="350" r="3.6" fill="#991b1b"/>'
+        f'<circle cx="95" cy="350.5" r="1.3" fill="#67e8f9"/>'
+        # Right arm
+        f'<path d="M136,306 L143,306 L146,327 L138,328 Z" fill="#eab308" stroke="#a16207" stroke-width="0.8"/>'
+        f'<path d="M138,327 L146,326 L149,348 L141,349 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="0.8"/>'
+        f'<circle cx="145" cy="350" r="3.6" fill="#991b1b"/>'
+        f'<circle cx="145" cy="350.5" r="1.3" fill="#67e8f9"/>'
+
+        # Broad Crimson & Gold Shoulder Pauldrons
+        f'<path d="M93,306 C93,297 101,295 108,298 L107,308 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="0.9"/>'
+        f'<path d="M147,306 C147,297 139,295 132,298 L133,308 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="0.9"/>'
+        f'<line x1="96" y1="302" x2="105" y2="300" stroke="#facc15" stroke-width="1.3" stroke-linecap="round"/>'
+        f'<line x1="144" y1="302" x2="135" y2="300" stroke="#facc15" stroke-width="1.3" stroke-linecap="round"/>'
+
+        # Sculpted Iron Man Chestplate & Segmented Abs
+        f'<path d="M104,299 L136,299 L133,333 L107,333 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="0.9"/>'
+        # Gold collar & torso accent ribs
+        f'<path d="M108,300 L114,304 L126,304 L132,300" fill="none" stroke="#facc15" stroke-width="1.6"/>'
+        f'<line x1="111" y1="322" x2="129" y2="322" stroke="#991b1b" stroke-width="1.4"/>'
+        f'<line x1="112" y1="327" x2="128" y2="327" stroke="#991b1b" stroke-width="1.4"/>'
+        # Glowing Chest Arc Reactor (pulses in firefly sync with the wall Arc Reactor!)
+        f'<circle cx="{cx}" cy="312" r="5.6" fill="#0e4f63" stroke="#facc15" stroke-width="1"/>'
+        f'<circle class="arc-core-pulse" cx="{cx}" cy="312" r="4.5" fill="#22d3ee"/>'
+        f'<circle class="arc-spark" cx="{cx}" cy="312" r="2.6" fill="#ffffff"/>'
+
+        # Neck collar
+        f'<rect x="114.5" y="295" width="11" height="5" rx="1.5" fill="#334155"/>'
+
+        # Iconic Iron Man Helmet (Crimson Dome + Metallic Gold Faceplate + Glowing Cyan Eyes!)
+        f'<ellipse cx="{cx}" cy="286" rx="10.5" ry="12" fill="#dc2626" stroke="#7f1d1d" stroke-width="0.9"/>'
+        # Iconic sculpted Gold Faceplate
+        f'<path d="M112.5,279 L117,279 L118,282 L122,282 L123,279 L127.5,279 L128.5,289 L125,296 L115,296 L111.5,289 Z" fill="#facc15" stroke="#a16207" stroke-width="0.7" stroke-linejoin="round"/>'
+        # Crimson jawline seam & chin vent
+        f'<line x1="115.5" y1="292.5" x2="124.5" y2="292.5" stroke="#991b1b" stroke-width="1"/>'
+        # Glowing ice-cyan Iron Man slit eyes!
+        f'<polygon class="arc-core-pulse" points="113.5,285.5 118.5,286.4 118,288 113.8,287.4" fill="#e0f2fe"/>'
+        f'<polygon class="arc-core-pulse" points="126.5,285.5 121.5,286.4 122,288 126.2,287.4" fill="#e0f2fe"/>'
         f"</g>"
 
-        # === LEFT ON CREDENZA: NOGUCHI AKARI-STYLE RIBBED PAPER TABLE LAMP (x=46..98, y=274..328) ===
-        f"<g>"
-        # Soft warm ambient lantern halo
-        f'<ellipse class="lantern-halo" cx="72" cy="296" rx="38" ry="32" fill="url(#akari-glow-{gid})"/>'
-        # Slim matte-charcoal tripod legs & stone pedestal
-        f'<line x1="62" y1="327" x2="66" y2="316" stroke="#334155" stroke-width="2" stroke-linecap="round"/>'
-        f'<line x1="82" y1="327" x2="78" y2="316" stroke="#334155" stroke-width="2" stroke-linecap="round"/>'
-        f'<line x1="72" y1="327" x2="72" y2="317" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>'
-        # Sculpted ribbed washi-paper dome shade
-        f'<ellipse cx="72" cy="298" rx="21" ry="20" fill="#fef3c7" stroke="#e5c88c" stroke-width="1.1"/>'
-        f'<ellipse cx="72" cy="298" rx="16" ry="15.5" fill="#fef9c3" opacity="0.65"/>'
-        # Delicate horizontal bamboo ribbing lines across the Akari shade
-        f'<path d="M53,290 Q72,293 91,290 M51.5,298 Q72,301 92.5,298 M53.5,306 Q72,309 90.5,306" fill="none" stroke="#d4b073" stroke-opacity="0.7" stroke-width="1"/>'
-        # Minimalist dark wooden finial cap & collar
-        f'<rect x="65" y="276" width="14" height="3.5" rx="1.5" fill="#334155"/>'
-        f'<rect x="66" y="316" width="12" height="3" rx="1.2" fill="#334155"/>'
+        # Animated Jarvis Holographic Diagnostic Scan Ring sweeping gently up & down the pod!
+        f'<g class="pod-scan">'
+        f'<rect x="73" y="266" width="94" height="2" fill="#67e8f9" opacity="0.85"/>'
+        f'<rect x="73" y="268" width="94" height="8" fill="#22d3ee" opacity="0.14"/>'
         f"</g>"
 
-        # === CENTER ON CREDENZA: SCULPTURAL CERAMIC VASE & EUCALYPTUS STEMS (x=108..146, y=262..328) ===
-        f"<g>"
-        # Gently swaying botanical eucalyptus stems rising from the vase
-        f'<g class="botanical-sway">'
-        f'<path d="M126,294 Q120,276 113,264" fill="none" stroke="#4d7c5d" stroke-width="1.5" stroke-linecap="round"/>'
-        f'<path d="M128,294 Q133,276 141,265" fill="none" stroke="#3f6a4e" stroke-width="1.5" stroke-linecap="round"/>'
-        f'<path d="M127,294 Q127,274 128,260" fill="none" stroke="#5b8e6d" stroke-width="1.4" stroke-linecap="round"/>'
-        # Soft sage-green eucalyptus leaves
-        f'<ellipse cx="116" cy="272" rx="4.2" ry="2.4" transform="rotate(-35 116 272)" fill="#6b9e7a"/>'
-        f'<ellipse cx="122" cy="280" rx="4" ry="2.3" transform="rotate(28 122 280)" fill="#528263"/>'
-        f'<ellipse cx="112" cy="264" rx="3.5" ry="2.2" transform="rotate(-20 112 264)" fill="#84b592"/>'
-        f'<ellipse cx="129" cy="262" rx="3.8" ry="2.3" transform="rotate(12 129 262)" fill="#84b592"/>'
-        f'<ellipse cx="126" cy="271" rx="4.2" ry="2.4" transform="rotate(-25 126 271)" fill="#6b9e7a"/>'
-        f'<ellipse cx="137" cy="272" rx="4.2" ry="2.4" transform="rotate(32 137 272)" fill="#528263"/>'
-        f'<ellipse cx="141" cy="265" rx="3.6" ry="2.2" transform="rotate(22 141 265)" fill="#84b592"/>'
-        f'<ellipse cx="133" cy="281" rx="3.8" ry="2.2" transform="rotate(-28 133 281)" fill="#6b9e7a"/>'
-        f"</g>"
-        # Matte-terracotta sculptural amphora/donut ceramic vase
-        f'<path d="M121,294 L133,294 L132,301 C138,304 140,317 136,328 L118,328 C114,317 116,304 122,301 Z" fill="#c87a58" stroke="#9e593c" stroke-width="1.1"/>'
-        f'<path d="M121,306 C119,313 119,320 121,326" fill="none" stroke="#e2a082" stroke-opacity="0.65" stroke-width="2" stroke-linecap="round"/>'
-        f'<rect x="120" y="292.5" width="14" height="3" rx="1.4" fill="#d98d6b"/>'
+        # Cylindrical curved glass lighting & front reflection highlights
+        f'<rect x="73" y="266" width="94" height="128" fill="url(#pod-glass-{gid})"/>'
+        f'<rect x="78" y="268" width="5" height="124" fill="#ffffff" opacity="0.12"/>'
+        f'<rect x="86" y="268" width="2" height="124" fill="#ffffff" opacity="0.06"/>'
         f"</g>"
 
-        # === RIGHT ON CREDENZA: STACKED LINEN ART BOOKS & AMBER APOTHECARY CANDLE (x=152..202, y=288..328) ===
-        f"<g>"
-        # Bottom hardcover coffee-table book (warm slate-navy linen)
-        f'<rect x="152" y="320" width="48" height="8" rx="1.5" fill="#2c3e50" stroke="#1e293b" stroke-width="0.8"/>'
-        f'<rect x="154" y="322" width="44" height="4" fill="#e2d9c8" opacity="0.85"/>'
-        f'<rect x="152" y="320" width="6" height="8" rx="1" fill="#1e2d3b"/>'
-        # Middle hardcover book (warm sand-ivory linen with gold title bar)
-        f'<rect x="155" y="313" width="42" height="7" rx="1.5" fill="#e5dccb" stroke="#bfb29a" stroke-width="0.8"/>'
-        f'<rect x="166" y="315.5" width="18" height="2" rx="0.5" fill="{pal["cab_trim"]}"/>'
-        # Scented amber-glass apothecary candle resting on top of the books!
-        f'<ellipse class="lantern-halo" cx="176" cy="292" rx="18" ry="15" fill="url(#candle-glow-{gid})"/>'
-        # Candle jar & cream label
-        f'<rect x="168" y="298" width="16" height="15" rx="2" fill="#78350f" stroke="#b45309" stroke-width="0.9"/>'
-        f'<rect x="170" y="302" width="12" height="8" rx="0.8" fill="#f5ebd6"/>'
-        f'<line x1="172" y1="305" x2="180" y2="305" stroke="#5c4033" stroke-width="1"/>'
-        f'<line x1="173.5" y1="307.5" x2="178.5" y2="307.5" stroke="#9d7b60" stroke-width="0.8"/>'
-        # Flickering candle wick & warm teardrop flame
-        f'<line x1="176" y1="298" x2="176" y2="295" stroke="#1e293b" stroke-width="1"/>'
-        f'<g class="candle-flicker">'
-        f'<path d="M176,287 C179,291 179.2,295 176,296 C172.8,295 173,291 176,287 Z" fill="#f59e0b"/>'
-        f'<path d="M176,290 C177.6,292.4 177.6,294.8 176,295.4 C174.4,294.8 174.4,292.4 176,290 Z" fill="#fef08a"/>'
-        f"</g>"
-        f"</g>"
+        # Chrome-titanium vertical capsule frame rails & glass outline
+        f'<rect x="71" y="266" width="3.5" height="128" fill="#475569"/>'
+        f'<rect x="165.5" y="266" width="3.5" height="128" fill="#475569"/>'
+        f'<rect x="72.5" y="266" width="95" height="128" rx="3" fill="none" stroke="#94a3b8" stroke-opacity="0.55" stroke-width="1.1"/>'
+
+        # === TOP ARMORED GANTRY CANOPY (y=248..267) ===
+        f'<rect x="64" y="248" width="112" height="12" rx="3.5" fill="#1e2636" stroke="#475569" stroke-width="1.3"/>'
+        f'<rect x="68" y="259" width="104" height="8" rx="2" fill="#2d394f" stroke="#64748b" stroke-width="1"/>'
+        # Overhead cyan canopy spotlight emitter strip
+        f'<rect x="84" y="265" width="72" height="2.6" rx="1.2" fill="#a5f3fc"/>'
+        # Canopy power status indicators
+        f'<circle class="arc-node" cx="76" cy="254" r="1.8" fill="#22d3ee"/>'
+        f'<rect x="96" y="252.5" width="48" height="3" rx="1.2" fill="#0f172a" stroke="#334155" stroke-width="0.6"/>'
+        f'<rect class="arc-core-pulse" x="102" y="253.3" width="36" height="1.4" rx="0.7" fill="#22d3ee"/>'
         f"</g>"
     )
 
@@ -1426,13 +1515,18 @@ def build_pixel_room_svg(
     .bonsai-sway {{ transform-origin: 812px 210px; animation: bonsaiSway 6.2s ease-in-out infinite; }}
     @keyframes bonsaiSway {{ 0%,100% {{ transform: rotate(0deg); }} 50% {{ transform: rotate(1.6deg); }} }}
 
-    /* Aesthetic credenza lamp halo, gentle botanical sway, and apothecary candle flicker */
-    .lantern-halo {{ animation: warmGlow 4.2s ease-in-out infinite; }}
-    @keyframes warmGlow {{ 0%,100% {{ opacity: 1; }} 50% {{ opacity: 0.72; }} }}
-    .botanical-sway {{ transform-origin: 127px 294px; animation: botSway 5.8s ease-in-out infinite; }}
-    @keyframes botSway {{ 0%,100% {{ transform: rotate(0deg); }} 50% {{ transform: rotate(2.2deg); }} }}
-    .candle-flicker {{ transform-origin: 176px 296px; animation: cFlicker 2.1s ease-in-out infinite; }}
-    @keyframes cFlicker {{ 0%,100% {{ transform: scale(1, 1) rotate(0deg); }} 35% {{ transform: scale(0.95, 1.07) rotate(-3deg); }} 70% {{ transform: scale(1.04, 0.96) rotate(2.5deg); }} }}
+    /* Electronic HUD display sweep, telemetry bars, and Iron Man capsule scan ring */
+    .hud-scan {{ animation: hudScan 4.8s ease-in-out infinite; }}
+    @keyframes hudScan {{ 0% {{ transform: translateX(0px); }} 65%,100% {{ transform: translateX(255px); }} }}
+    .hud-dot {{ animation: hudDot 1.8s ease-in-out infinite; }}
+    @keyframes hudDot {{ 0%,100% {{ opacity: 1; }} 50% {{ opacity: 0.25; }} }}
+    .eq1 {{ transform-origin: 568px 55px; animation: eqPulse 1.1s ease-in-out infinite; }}
+    .eq2 {{ transform-origin: 573px 55px; animation: eqPulse 0.85s ease-in-out -0.3s infinite; }}
+    .eq3 {{ transform-origin: 578px 55px; animation: eqPulse 1.3s ease-in-out -0.6s infinite; }}
+    .eq4 {{ transform-origin: 583px 55px; animation: eqPulse 0.95s ease-in-out -0.15s infinite; }}
+    @keyframes eqPulse {{ 0%,100% {{ transform: scaleY(0.32); }} 50% {{ transform: scaleY(1); }} }}
+    .pod-scan {{ animation: podScan 6.2s ease-in-out infinite; }}
+    @keyframes podScan {{ 0%,100% {{ transform: translateY(4px); }} 50% {{ transform: translateY(118px); }} }}
 
     /* Owl animations (daytime sleeping vs nighttime active) */
     .owl-breathe {{ transform-origin: 744px 376px; animation: owlBr 4.2s ease-in-out infinite; }}
@@ -1622,11 +1716,8 @@ def build_pixel_room_svg(
     <!-- Stark Arc Reactor & Animated Room Power Conduits -->
     {render_arc_reactor_and_conduits(pal)}
 
-    <!-- Weather Plaque above Mac -->
-    <rect x="404" y="42" width="188" height="44" rx="7" fill="{pal["card_bg"]}" stroke="{pal["card_border"]}" stroke-width="1.2"/>
-    <rect x="404" y="42" width="188" height="2" rx="1" fill="{pal["accent_gold"]}" opacity="0.8"/>
-    <text x="498" y="61" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" font-weight="800" fill="{pal["text_primary"]}" text-anchor="middle" letter-spacing="1">@{esc(profile["login"])}</text>
-    <text x="498" y="77" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="8.2" font-weight="600" fill="{pal["accent_cyan"]}" text-anchor="middle" letter-spacing="0.5">{esc(weather_line)}</text>
+    <!-- Animated Stark Electronic OLED Telemetry Display above Mac -->
+    {render_electronic_hud_display(profile, weather, pal)}
 
     <!-- Compact Horizontal 3-Watch Luxury Display Case -->
     {render_watch_winder_cabinet(pal)}
@@ -1634,8 +1725,8 @@ def build_pixel_room_svg(
     <!-- Floating Walnut Shelf: Audiophile Spinning Vinyl Turntable + Sculpted Bonsai Tree -->
     {render_turntable_bonsai_shelf(pal)}
 
-    <!-- Mid-Century Fluted Walnut Credenza with Akari Lamp, Ceramic Vase, Books, and Candle -->
-    {render_aesthetic_credenza(pal)}
+    <!-- Tall Hall-of-Armor Glass Capsule with Iron Man Suit -->
+    {render_ironman_capsule(pal)}
 
     <!-- Studio Owl perched on the wooden window sill (sleeps by day, awake by night) -->
     {render_windowsill_owl(weather["is_day"])}
