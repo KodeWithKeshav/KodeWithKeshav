@@ -953,152 +953,166 @@ def render_windowsill_owl(is_day: bool) -> str:
     )
 
 
-def render_planted_aquarium(pal: dict[str, Any]) -> str:
+def render_tactical_wall_and_floor(pal: dict[str, Any]) -> str:
     """
-    Rimless ADA-style Nature Aquascape planted fish tank on a modern walnut cabinet stand
-    beneath the window (SVG coords x=30..210, y=268..404):
-      - Suspended slim LED aquascape light bar casting a soft aqua shimmer
-      - Sculpted aquasoil, sandy river path, Seiryu rocks, and branching driftwood
-      - Lush swaying Vallisneria, vibrant crimson Rotala, Anubias, and Monte Carlo carpet
-      - Smoothly swimming Neon Tetras + Golden Betta/Gourami + rising oxygen pearling bubbles
+    Left-side covert-atelier setup beneath the window (SVG coords x=32..216, y=252..406):
+      - Wall (y=254..334): Matte-steel perforated tactical gear pegboard with warm edge backlight,
+        mounting a suppressed tactical carbine, suppressed sidearm, tactical blade, magazines & optics.
+      - Floor (y=346..402): Ribbed armored tactical hard case with brass latches & pulsing status LED
+        paired with a warm smoked-glass & brass Edison filament floor lantern.
     """
-    clip_tank = f"tank-clip-{pal['card_bg'].lstrip('#')}"
-    water_grad = f"water-grad-{pal['card_bg'].lstrip('#')}"
+    # Subtle pegboard perforation holes grid
+    holes = "".join(
+        f'<circle cx="{hx}" cy="{hy}" r="0.9" fill="#070a10" opacity="0.75"/>'
+        for hx in range(44, 208, 12)
+        for hy in range(264, 330, 11)
+    )
+
     return (
         f"<g>"
-        f"<defs>"
-        f'<clipPath id="{clip_tank}"><rect x="40" y="284" width="160" height="68" rx="1.5"/></clipPath>'
-        f'<linearGradient id="{water_grad}" x1="0" y1="0" x2="0" y2="1">'
-        f'<stop offset="0%" stop-color="#1d7a8a"/>'
-        f'<stop offset="55%" stop-color="#115263"/>'
-        f'<stop offset="100%" stop-color="#0b3544"/>'
-        f"</linearGradient>"
-        f"</defs>"
-        # Floor drop shadow
-        f'<ellipse cx="120" cy="402" rx="92" ry="6.5" fill="#000000" opacity="0.32"/>'
+        # === WALL-MOUNTED PERFORATED STEEL TACTICAL PEGBOARD (x=34..214, y=254..334) ===
+        f"<g>"
+        # Subtle warm recessed backlight halo behind pegboard
+        f'<rect x="32" y="252" width="184" height="84" rx="5" fill="{pal["led_glow"]}" opacity="{pal["led_op"]}"/>'
+        # Drop shadow
+        f'<rect x="37" y="257" width="180" height="80" rx="4" fill="#000000" opacity="0.35"/>'
+        # Matte gunmetal perforated steel panel with dark bezel
+        f'<rect x="34" y="254" width="180" height="80" rx="4" fill="#181e29" stroke="#2f3a4d" stroke-width="1.5"/>'
+        f'<rect x="38" y="258" width="172" height="72" rx="2" fill="#121720" stroke="#242e40" stroke-width="0.8"/>'
+        f"{holes}"
+        # 4 brushed-brass corner mounting bolts
+        f'<circle cx="40" cy="260" r="1.8" fill="{pal["cab_trim"]}"/>'
+        f'<circle cx="208" cy="260" r="1.8" fill="{pal["cab_trim"]}"/>'
+        f'<circle cx="40" cy="328" r="1.8" fill="{pal["cab_trim"]}"/>'
+        f'<circle cx="208" cy="328" r="1.8" fill="{pal["cab_trim"]}"/>'
 
-        # === WALNUT AQUASCAPE CABINET STAND (x=34..206, y=354..400) ===
-        f'<rect x="34" y="354" width="172" height="46" rx="3" fill="{pal["cab_wood"]}" stroke="{pal["cab_wood_hi"]}" stroke-width="1.6"/>'
-        f'<rect x="34" y="354" width="172" height="4" rx="1.5" fill="{pal["desk_top"]}"/>'
-        # Double flush cabinet doors with tiny brass pulls
-        f'<rect x="40" y="362" width="77" height="33" rx="1.5" fill="{pal["desk_edge"]}" stroke="{pal["cab_wood_hi"]}" stroke-width="0.9"/>'
-        f'<rect x="123" y="362" width="77" height="33" rx="1.5" fill="{pal["desk_edge"]}" stroke="{pal["cab_wood_hi"]}" stroke-width="0.9"/>'
-        f'<rect x="110" y="374" width="2.5" height="9" rx="1" fill="{pal["cab_trim"]}"/>'
-        f'<rect x="127.5" y="374" width="2.5" height="9" rx="1" fill="{pal["cab_trim"]}"/>'
-        # Thin neoprene leveling mat under rimless glass
-        f'<rect x="38" y="352" width="164" height="2.5" fill="#0f172a"/>'
-
-        # === SUSPENDED SLIM AQUASCAPE LED LIGHT BAR ===
-        f'<path d="M46,284 L46,272 L56,272" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round"/>'
-        f'<path d="M194,284 L194,272 L184,272" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round"/>'
-        f'<rect x="54" y="269" width="132" height="5" rx="2.5" fill="#cbd5e1" stroke="#64748b" stroke-width="0.9"/>'
-        f'<rect x="62" y="273.5" width="116" height="2" rx="1" fill="#ecfeff"/>'
-        # Soft luminous light spill from LED bar into tank
-        f'<polygon points="62,275 178,275 198,296 42,296" fill="#67e8f9" opacity="0.12"/>'
-
-        # === RIMLESS ULTRA-CLEAR GLASS AQUARIUM INTERIOR (x=40..200, y=284..352) ===
-        f'<g clip-path="url(#{clip_tank})">'
-        # Subtle air gap above waterline + rich aqua water body
-        f'<rect x="40" y="284" width="160" height="7" fill="#0c2836" opacity="0.65"/>'
-        f'<rect x="40" y="289" width="160" height="63" fill="url(#{water_grad})"/>'
-        # Soft underwater god-ray light shafts
-        f'<polygon points="68,289 92,289 80,352 54,352" fill="#a5f3fc" opacity="0.06"/>'
-        f'<polygon points="122,289 150,289 138,352 108,352" fill="#a5f3fc" opacity="0.055"/>'
-        # Shimmering water surface line
-        f'<path d="M40,289 Q60,287 80,289 T120,289 T160,289 T200,289" fill="none" stroke="#a5f3fc" stroke-opacity="0.7" stroke-width="1.3"/>'
-
-        # --- BACKGROUND AQUATIC STEM PLANTS (gently swaying!) ---
-        # Tall lush Vallisneria blades (left background)
-        f'<g class="aqua-sway-l">'
-        f'<path d="M48,344 Q43,322 50,296" fill="none" stroke="#15803d" stroke-width="3.2" stroke-linecap="round"/>'
-        f'<path d="M55,344 Q51,318 59,294" fill="none" stroke="#16a34a" stroke-width="3.2" stroke-linecap="round"/>'
-        f'<path d="M62,344 Q59,324 67,300" fill="none" stroke="#22c55e" stroke-width="2.6" stroke-linecap="round"/>'
-        f'<path d="M70,344 Q67,326 73,307" fill="none" stroke="#15803d" stroke-width="2.6" stroke-linecap="round"/>'
-        f"</g>"
-        # Vibrant Dutch-style crimson Rotala stem cluster (mid-right accent!)
-        f'<g class="aqua-sway-r">'
-        f'<path d="M152,344 Q156,322 150,301" fill="none" stroke="#b91c1c" stroke-width="2.2" stroke-linecap="round"/>'
-        f'<ellipse cx="151" cy="306" rx="4.2" ry="2.2" fill="#ef4444"/><ellipse cx="154" cy="313" rx="4.2" ry="2.2" fill="#dc2626"/>'
-        f'<ellipse cx="152" cy="321" rx="4.5" ry="2.3" fill="#f87171"/><ellipse cx="154" cy="329" rx="4.2" ry="2.2" fill="#dc2626"/>'
-        f'<path d="M162,344 Q166,320 160,298" fill="none" stroke="#991b1b" stroke-width="2.2" stroke-linecap="round"/>'
-        f'<ellipse cx="161" cy="304" rx="4" ry="2.1" fill="#f87171"/><ellipse cx="163" cy="312" rx="4.4" ry="2.2" fill="#ef4444"/>'
-        f'<ellipse cx="162" cy="320" rx="4.2" ry="2.2" fill="#dc2626"/><ellipse cx="163" cy="328" rx="4" ry="2.1" fill="#b91c1c"/>'
-        # Tall right-side Amazon sword / green stems
-        f'<path d="M174,344 Q179,320 172,296" fill="none" stroke="#16a34a" stroke-width="3.4" stroke-linecap="round"/>'
-        f'<path d="M183,344 Q188,322 181,298" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/>'
-        f'<path d="M191,344 Q195,326 190,306" fill="none" stroke="#15803d" stroke-width="2.8" stroke-linecap="round"/>'
+        # --- TOP ROW: SUPPRESSED TACTICAL CARBINE RIFLE (x=46..202, y=264..294) ---
+        f"<g>"
+        # Brass peg hooks
+        f'<rect x="76" y="282" width="2.5" height="5" rx="1" fill="{pal["cab_trim"]}"/>'
+        f'<rect x="148" y="282" width="2.5" height="5" rx="1" fill="{pal["cab_trim"]}"/>'
+        # Collapsible stock (left)
+        f'<path d="M46,271 L62,271 L64,279 L56,281 L46,286 Z" fill="#2c3545" stroke="#475569" stroke-width="0.7"/>'
+        f'<rect x="62" y="273" width="16" height="4.5" fill="#1e2633"/>'
+        # Upper & lower receiver (gunmetal + FDE bronze rail accent)
+        f'<rect x="76" y="271" width="44" height="10" rx="1.2" fill="#334155" stroke="#475569" stroke-width="0.7"/>'
+        f'<rect x="78" y="272" width="40" height="2.2" fill="#8b6b43"/>'
+        # Holographic red-dot optic mounted on top rail
+        f'<rect x="90" y="264" width="15" height="7" rx="1.2" fill="#1f2937" stroke="#64748b" stroke-width="0.7"/>'
+        f'<rect x="93" y="265.5" width="9" height="3.5" rx="0.6" fill="#0b0f17"/>'
+        f'<circle cx="97.5" cy="267.2" r="1" fill="#ef4444"/>'
+        # Angled pistol grip & curved tactical magazine
+        f'<polygon points="82,281 89,281 85,293 79,292" fill="#1f2937" stroke="#475569" stroke-width="0.6"/>'
+        f'<path d="M103,281 L111,281 L115,294 L107,295 Z" fill="#2b3547" stroke="#475569" stroke-width="0.6"/>'
+        # M-LOK vented handguard (bronze/FDE tactical finish)
+        f'<rect x="120" y="271.5" width="44" height="7.5" rx="1" fill="#7c5d3b" stroke="#a07b50" stroke-width="0.7"/>'
+        f'<line x1="125" y1="275.2" x2="159" y2="275.2" stroke="#2c2219" stroke-width="1.4" stroke-dasharray="4 3"/>'
+        # Vertical foregrip
+        f'<rect x="136" y="279" width="4.5" height="9" rx="1" fill="#1f2937"/>'
+        # Barrel & sleek cylindrical suppressor (right)
+        f'<rect x="164" y="274" width="9" height="2.8" fill="#64748b"/>'
+        f'<rect x="172" y="272.2" width="28" height="6" rx="1.8" fill="#263042" stroke="#64748b" stroke-width="0.7"/>'
+        f'<line x1="196" y1="272.5" x2="196" y2="278" stroke="#94a3b8" stroke-width="0.8"/>'
         f"</g>"
 
-        # --- HARDSCAPE: BRANCHING SPIDERWOOD DRIFTWOOD & SEIRYU ROCKS ---
-        # Branching driftwood arching gracefully from left rocks
-        f'<path d="M52,345 C64,334 78,326 98,318 C108,314 114,310 120,304" fill="none" stroke="#5c3a24" stroke-width="4.8" stroke-linecap="round"/>'
-        f'<path d="M78,326 C88,326 96,330 105,328" fill="none" stroke="#5c3a24" stroke-width="2.8" stroke-linecap="round"/>'
-        f'<path d="M68,334 C72,324 76,317 82,312" fill="none" stroke="#6e472d" stroke-width="2.4" stroke-linecap="round"/>'
-        # Seiryu aquascape stones
-        f'<polygon points="48,346 62,328 78,334 84,347" fill="#475569" stroke="#334155" stroke-width="0.9"/>'
-        f'<polygon points="62,328 71,333 66,345 55,345" fill="#64748b" opacity="0.6"/>'
-        f'<polygon points="134,346 146,333 160,337 166,347" fill="#475569" stroke="#334155" stroke-width="0.9"/>'
-        f'<polygon points="146,333 153,337 148,346 140,346" fill="#64748b" opacity="0.55"/>'
-
-        # --- SWIMMING TROPICAL FISH ---
-        # Shimmering Neon Tetra #1 (electric cyan stripe + crimson tail swimming right)
-        f'<g class="fish-r1">'
-        f'<polygon points="-7,0 -11,-3 -11,3" fill="#ef4444"/>'
-        f'<ellipse cx="0" cy="0" rx="6.5" ry="2.6" fill="#e2e8f0"/>'
-        f'<path d="M-5,-0.8 Q0,-2.2 5,-0.6" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/>'
-        f'<path d="M-6,1.1 Q-2,2.1 2,1.2" fill="none" stroke="#ef4444" stroke-width="1.4" stroke-linecap="round"/>'
-        f'<circle cx="4" cy="-0.4" r="0.9" fill="#0f172a"/>'
-        f"</g>"
-        # Neon Tetra #2 (trailing slightly behind & below in a mini school!)
-        f'<g class="fish-r2">'
-        f'<polygon points="-6,0 -9.5,-2.5 -9.5,2.5" fill="#ef4444"/>'
-        f'<ellipse cx="0" cy="0" rx="5.5" ry="2.2" fill="#e2e8f0"/>'
-        f'<path d="M-4,-0.7 Q0,-1.9 4,-0.5" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round"/>'
-        f'<path d="M-5,0.9 Q-1.5,1.8 1.8,1" fill="none" stroke="#ef4444" stroke-width="1.2" stroke-linecap="round"/>'
-        f'<circle cx="3.3" cy="-0.3" r="0.8" fill="#0f172a"/>'
-        f"</g>"
-        # Graceful Golden-Amber Betta / Honey Gourami swimming smoothly left!
-        f'<g class="fish-l1">'
-        f'<path d="M6,0 C11,-5 15,-4 13,0 C15,4 11,5 6,0 Z" fill="#f59e0b" opacity="0.9"/>'
-        f'<path d="M-1,-3 Q3,-7 7,-2" fill="#fbbf24" opacity="0.85"/>'
-        f'<ellipse cx="0" cy="0" rx="7.5" ry="3.6" fill="#f59e0b"/>'
-        f'<ellipse cx="-1" cy="-0.8" rx="5" ry="1.8" fill="#fde047" opacity="0.75"/>'
-        f'<circle cx="-4.5" cy="-0.6" r="1.0" fill="#0f172a"/>'
-        f'<circle cx="-4.8" cy="-0.9" r="0.35" fill="#ffffff"/>'
+        # --- BOTTOM-LEFT: SUPPRESSED TACTICAL SIDEARM (x=48..106, y=300..324) ---
+        f"<g>"
+        f'<rect x="64" y="313" width="2" height="4" rx="0.8" fill="{pal["cab_trim"]}"/>'
+        # Pistol slide & polymer frame
+        f'<rect x="48" y="302" width="32" height="6.5" rx="1" fill="#3b475c" stroke="#64748b" stroke-width="0.7"/>'
+        f'<rect x="52" y="308.5" width="26" height="3.5" fill="#1f2937"/>'
+        # Grip angled cleanly down-left
+        f'<polygon points="50,308.5 59,308.5 55,323 47,322" fill="#263042" stroke="#475569" stroke-width="0.6"/>'
+        # Trigger guard
+        f'<path d="M58,312 L66,312 L66,316 L58,316" fill="none" stroke="#475569" stroke-width="0.9"/>'
+        # Cylindrical pistol suppressor
+        f'<rect x="80" y="303" width="22" height="4.8" rx="1.2" fill="#1e293b" stroke="#64748b" stroke-width="0.7"/>'
         f"</g>"
 
-        # --- FOREGROUND SUBSTRATE, SANDY PATH & LUSH MONTE CARLO CARPET ---
-        # Dark aquasoil sloped beds
-        f'<path d="M40,342 Q76,338 106,346 Q148,340 200,343 L200,352 L40,352 Z" fill="#2c221b"/>'
-        # Natural winding warm-sand riverbed in the middle foreground
-        f'<path d="M92,352 Q108,344 126,346 Q136,348 142,352 Z" fill="#d8c39e"/>'
-        # Lush vibrant Monte Carlo carpeting tufts + Anubias on driftwood
-        f'<g fill="#22c55e">'
-        f'<ellipse cx="52" cy="343" rx="11" ry="3.8"/><ellipse cx="70" cy="344" rx="12" ry="3.6"/>'
-        f'<ellipse cx="86" cy="346" rx="9" ry="3"/><ellipse cx="152" cy="345" rx="11" ry="3.4"/>'
-        f'<ellipse cx="172" cy="344" rx="13" ry="3.8"/><ellipse cx="190" cy="344" rx="10" ry="3.4"/>'
-        f"</g>"
-        f'<g fill="#4ade80">'
-        f'<ellipse cx="50" cy="341.5" rx="6" ry="2"/><ellipse cx="72" cy="342.5" rx="7" ry="2"/>'
-        f'<ellipse cx="170" cy="342" rx="8" ry="2.2"/><ellipse cx="188" cy="342.5" rx="5.5" ry="1.8"/>'
-        # Tiny Anubias bush tucked on the driftwood fork
-        f'<ellipse cx="78" cy="326" rx="5.5" ry="2.8" fill="#16a34a"/>'
-        f'<ellipse cx="83" cy="324" rx="4.5" ry="2.4" fill="#22c55e"/>'
+        # --- BOTTOM-CENTER: TACTICAL COMBAT KNIFE (x=114..152, y=301..324) ---
+        f"<g>"
+        f'<rect x="131" y="314" width="2" height="4" rx="0.8" fill="{pal["cab_trim"]}"/>'
+        # Wrapped tactical handle & crossguard
+        f'<rect x="114" y="307" width="13" height="4.6" rx="1.2" fill="#7c5d3b" stroke="#a07b50" stroke-width="0.6"/>'
+        f'<rect x="126.5" y="304.5" width="2.5" height="9.5" rx="0.8" fill="#475569"/>'
+        # Tanto-style steel blade with glint
+        f'<polygon points="129,306.5 147,306.5 153,310.5 129,311.5" fill="#94a3b8" stroke="#cbd5e1" stroke-width="0.6"/>'
+        f'<line x1="131" y1="308" x2="146" y2="308" stroke="#e2e8f0" stroke-width="0.7" opacity="0.7"/>'
         f"</g>"
 
-        # --- RISING PEARLING OXYGEN MICRO-BUBBLES ---
-        f'<circle class="bub" style="animation-delay:0s" cx="60" cy="336" r="1.4" fill="none" stroke="#cffafe" stroke-width="0.8"/>'
-        f'<circle class="bub" style="animation-delay:-1.3s" cx="158" cy="332" r="1.2" fill="none" stroke="#cffafe" stroke-width="0.8"/>'
-        f'<circle class="bub" style="animation-delay:-2.5s" cx="184" cy="338" r="1.5" fill="none" stroke="#cffafe" stroke-width="0.8"/>'
-        f'<circle class="bub" style="animation-delay:-0.7s" cx="94" cy="340" r="1.0" fill="none" stroke="#ecfeff" stroke-width="0.7"/>'
-
-        # Subtle glass front diagonal sheen
-        f'<polygon points="40,284 78,284 40,334" fill="#ffffff" opacity="0.075"/>'
-        f'<polygon points="94,284 110,284 58,352 44,352" fill="#ffffff" opacity="0.04"/>'
+        # --- BOTTOM-RIGHT: TACTICAL OPTICS / NVG & SPARE MAGAZINES (x=162..204, y=300..325) ---
+        f"<g>"
+        # Dual-tube NVG / tactical binoculars with subtle emerald lens glint
+        f'<rect x="163" y="302" width="20" height="10" rx="2.5" fill="#263042" stroke="#475569" stroke-width="0.8"/>'
+        f'<circle cx="168.5" cy="307" r="3.2" fill="#0b0f17" stroke="#64748b" stroke-width="0.8"/>'
+        f'<circle cx="168.5" cy="307" r="1.8" fill="#10b981" opacity="0.75"/>'
+        f'<circle cx="177.5" cy="307" r="3.2" fill="#0b0f17" stroke="#64748b" stroke-width="0.8"/>'
+        f'<circle cx="177.5" cy="307" r="1.8" fill="#10b981" opacity="0.75"/>'
+        # Twin stacked tactical magazines
+        f'<rect x="190" y="301" width="5.5" height="16" rx="1" fill="#2b3547" stroke="#475569" stroke-width="0.6"/>'
+        f'<rect x="198" y="301" width="5.5" height="16" rx="1" fill="#2b3547" stroke="#475569" stroke-width="0.6"/>'
+        f'<rect x="190" y="315" width="5.5" height="2" fill="{pal["cab_trim"]}"/>'
+        f'<rect x="198" y="315" width="5.5" height="2" fill="{pal["cab_trim"]}"/>'
+        # Metallic dog-tag hanging neatly below optics
+        f'<line x1="173" y1="312" x2="173" y2="318" stroke="#94a3b8" stroke-width="0.7"/>'
+        f'<rect x="169" y="318" width="8" height="5" rx="1.5" fill="#cbd5e1" stroke="#64748b" stroke-width="0.5"/>'
+        f"</g>"
         f"</g>"
 
-        # Rimless ultra-clear glass walls & silicone edges
-        f'<rect x="39.5" y="283.5" width="161" height="69" rx="1.5" fill="none" stroke="#bae6fd" stroke-opacity="0.65" stroke-width="1.3"/>'
+        # === FLOOR LEFT: ARMORED TACTICAL PELICASE / GEAR TRUNK (x=36..140, y=358..401) ===
+        f"<g>"
+        f'<ellipse cx="88" cy="402" rx="54" ry="5.5" fill="#000000" opacity="0.34"/>'
+        # Carry handle on top of case
+        f'<path d="M74,358 L74,353 L102,353 L102,358" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round"/>'
+        # Armored ribbed matte-obsidian hard case body
+        f'<rect x="36" y="358" width="104" height="43" rx="4" fill="#1b212e" stroke="#334155" stroke-width="1.5"/>'
+        # Lid seam line
+        f'<line x1="37" y1="369" x2="139" y2="369" stroke="#0b0f17" stroke-width="1.6"/>'
+        # Protective vertical polymer ribs
+        + "".join(
+            f'<rect x="{rx}" y="372" width="4" height="25" rx="1" fill="#252e40"/>'
+            for rx in (44, 54, 86, 118, 128)
+        )
+        # Dual brushed-brass locking latches
+        + f'<rect x="64" y="365" width="9" height="11" rx="1.5" fill="{pal["cab_trim"]}" stroke="#785c1b" stroke-width="0.8"/>'
+        f'<rect x="103" y="365" width="9" height="11" rx="1.5" fill="{pal["cab_trim"]}" stroke="#785c1b" stroke-width="0.8"/>'
+        # Subtle glowing cyan biometric security status LED + stenciled spec plate
+        f'<rect x="78" y="378" width="20" height="8" rx="1.5" fill="#0f1520" stroke="#334155" stroke-width="0.7"/>'
+        f'<circle class="led-pulse" cx="83" cy="382" r="1.8" fill="{pal["accent_cyan"]}"/>'
+        f'<rect x="87" y="381" width="8" height="2" rx="0.5" fill="#64748b"/>'
+        # Reinforced corner bumpers
+        f'<rect x="35" y="357" width="8" height="8" rx="2" fill="#0f1520"/>'
+        f'<rect x="133" y="357" width="8" height="8" rx="2" fill="#0f1520"/>'
+        f'<rect x="35" y="394" width="8" height="8" rx="2" fill="#0f1520"/>'
+        f'<rect x="133" y="394" width="8" height="8" rx="2" fill="#0f1520"/>'
+        f"</g>"
+
+        # === FLOOR RIGHT: SMOKED-GLASS & BRASS EDISON FILAMENT LANTERN (x=154..206, y=344..401) ===
+        f"<g>"
+        f'<defs><radialGradient id="lantern-grad-{pal["card_bg"].lstrip("#")}">'
+        f'<stop offset="0%" stop-color="#fbbf24" stop-opacity="0.34"/>'
+        f'<stop offset="55%" stop-color="#f59e0b" stop-opacity="0.12"/>'
+        f'<stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>'
+        f"</radialGradient></defs>"
+        f'<ellipse cx="180" cy="402" rx="24" ry="4.5" fill="#000000" opacity="0.3"/>'
+        # Soft feathered warm ambient amber halo around lantern
+        f'<ellipse class="lantern-halo" cx="180" cy="376" rx="34" ry="28" fill="url(#lantern-grad-{pal["card_bg"].lstrip("#")})"/>'
+        # Brass top ring & lantern cap
+        f'<circle cx="180" cy="346" r="4.5" fill="none" stroke="{pal["cab_trim"]}" stroke-width="1.8"/>'
+        f'<rect x="166" y="350" width="28" height="6" rx="2" fill="{pal["cab_trim"]}" stroke="#785c1b" stroke-width="0.8"/>'
+        # Smoked glass cylinder with vertical brass protective cage bars
+        f'<rect x="164" y="356" width="32" height="36" rx="3" fill="#1e2430" fill-opacity="0.78" stroke="{pal["cab_trim"]}" stroke-width="1.3"/>'
+        # Glowing vintage Edison tungsten bulb & glowing filament inside!
+        f'<ellipse cx="180" cy="374" rx="9" ry="12" fill="#f59e0b" opacity="0.28"/>'
+        f'<ellipse cx="180" cy="375" rx="6" ry="9" fill="#fef08a" fill-opacity="0.24" stroke="#fde047" stroke-opacity="0.65" stroke-width="0.8"/>'
+        f'<path class="filament-glow" d="M178,382 L178,372 Q180,368 182,372 L182,382" fill="none" stroke="#fde047" stroke-width="1.6" stroke-linecap="round"/>'
+        # Brass cage bars & glass reflection
+        f'<line x1="173" y1="356" x2="173" y2="392" stroke="{pal["cab_trim"]}" stroke-opacity="0.65" stroke-width="1.1"/>'
+        f'<line x1="187" y1="356" x2="187" y2="392" stroke="{pal["cab_trim"]}" stroke-opacity="0.65" stroke-width="1.1"/>'
+        f'<line x1="168" y1="360" x2="168" y2="386" stroke="#ffffff" stroke-opacity="0.24" stroke-width="1.5" stroke-linecap="round"/>'
+        # Weighted walnut & brass lantern base
+        f'<rect x="161" y="392" width="38" height="8" rx="2.5" fill="{pal["cab_wood"]}" stroke="{pal["cab_trim"]}" stroke-width="1"/>'
+        f"</g>"
         f"</g>"
     )
 
@@ -1366,36 +1380,12 @@ def build_pixel_room_svg(
     .bonsai-sway {{ transform-origin: 812px 210px; animation: bonsaiSway 6.2s ease-in-out infinite; }}
     @keyframes bonsaiSway {{ 0%,100% {{ transform: rotate(0deg); }} 50% {{ transform: rotate(1.6deg); }} }}
 
-    /* Planted aquascape tank animations: gentle plant sway, oxygen pearling bubbles, and gliding tropical fish */
-    .aqua-sway-l {{ transform-origin: 58px 344px; animation: aquaSway 5.6s ease-in-out infinite; }}
-    .aqua-sway-r {{ transform-origin: 170px 344px; animation: aquaSway 6.4s ease-in-out -1.8s infinite; }}
-    @keyframes aquaSway {{ 0%,100% {{ transform: skewX(0deg); }} 50% {{ transform: skewX(3.5deg); }} }}
-    .bub {{ animation: bubRise 3.8s ease-in infinite; }}
-    @keyframes bubRise {{ 0% {{ transform: translate(0px, 0px); opacity: 0; }} 18% {{ opacity: 0.78; }} 100% {{ transform: translate(3px, -46px); opacity: 0; }} }}
-    .fish-r1 {{ animation: fishRight1 13s linear -2s infinite; }}
-    @keyframes fishRight1 {{
-      0% {{ transform: translate(32px, 306px); }}
-      25% {{ transform: translate(78px, 302px); }}
-      50% {{ transform: translate(124px, 308px); }}
-      75% {{ transform: translate(170px, 303px); }}
-      100% {{ transform: translate(214px, 306px); }}
-    }}
-    .fish-r2 {{ animation: fishRight2 13s linear -0.9s infinite; }}
-    @keyframes fishRight2 {{
-      0% {{ transform: translate(28px, 315px); }}
-      25% {{ transform: translate(74px, 312px); }}
-      50% {{ transform: translate(120px, 317px); }}
-      75% {{ transform: translate(166px, 312px); }}
-      100% {{ transform: translate(212px, 315px); }}
-    }}
-    .fish-l1 {{ animation: fishLeft1 16s linear -5s infinite; }}
-    @keyframes fishLeft1 {{
-      0% {{ transform: translate(214px, 323px); }}
-      25% {{ transform: translate(168px, 319px); }}
-      50% {{ transform: translate(122px, 325px); }}
-      75% {{ transform: translate(76px, 320px); }}
-      100% {{ transform: translate(28px, 323px); }}
-    }}
+    /* Tactical hard case status LED and Edison filament floor lantern glow */
+    .led-pulse {{ animation: ledPulse 2.8s ease-in-out infinite; }}
+    @keyframes ledPulse {{ 0%,100% {{ opacity: 1; }} 50% {{ opacity: 0.35; }} }}
+    .filament-glow {{ animation: filGlow 3.6s ease-in-out infinite; }}
+    .lantern-halo {{ animation: filGlow 3.6s ease-in-out infinite; }}
+    @keyframes filGlow {{ 0%,100% {{ opacity: 1; }} 50% {{ opacity: 0.68; }} }}
 
     /* Owl animations (daytime sleeping vs nighttime active) */
     .owl-breathe {{ transform-origin: 744px 376px; animation: owlBr 4.2s ease-in-out infinite; }}
@@ -1597,8 +1587,8 @@ def build_pixel_room_svg(
     <!-- Floating Walnut Shelf: Audiophile Spinning Vinyl Turntable + Sculpted Bonsai Tree -->
     {render_turntable_bonsai_shelf(pal)}
 
-    <!-- Rimless Planted Aquascape Fish Tank beneath the window -->
-    {render_planted_aquarium(pal)}
+    <!-- Wall-Mounted Tactical Gear Pegboard, Armored Case, and Edison Filament Floor Lantern -->
+    {render_tactical_wall_and_floor(pal)}
 
     <!-- Studio Owl perched on the wooden window sill (sleeps by day, awake by night) -->
     {render_windowsill_owl(weather["is_day"])}
