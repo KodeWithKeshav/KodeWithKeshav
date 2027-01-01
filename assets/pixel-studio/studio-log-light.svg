@@ -6,7 +6,7 @@
   <rect x="0.5" y="0.5" width="879" height="219" rx="12" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
 
   <!-- Header -->
-  <text x="24" y="31" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" font-weight="700" fill="#161b22" letter-spacing="0.6">&gt; STUDIO LOG  ·  COMMIT SNAKE</text>
+  <text x="24" y="31" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" font-weight="700" fill="#161b22" letter-spacing="0.6">&gt; STUDIO LOG</text>
   <text x="412" y="31" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10" fill="#727e8d" text-anchor="end">Less</text>
   <rect x="418" y="21" width="11" height="11" rx="2" fill="#ebedf0" stroke="#d8dee4" stroke-width="0.6"/><rect x="433" y="21" width="11" height="11" rx="2" fill="#a7f3d0" stroke="#d8dee4" stroke-width="0.6"/><rect x="448" y="21" width="11" height="11" rx="2" fill="#34d399" stroke="#d8dee4" stroke-width="0.6"/><rect x="463" y="21" width="11" height="11" rx="2" fill="#10b981" stroke="#d8dee4" stroke-width="0.6"/><rect x="478" y="21" width="11" height="11" rx="2" fill="#047857" stroke="#d8dee4" stroke-width="0.6"/>
   <text x="498" y="31" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10" fill="#727e8d">More</text>

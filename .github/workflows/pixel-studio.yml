@@ -2,8 +2,8 @@ name: Update Pixel Studio README
 
 on:
   schedule:
-    # Refresh weather, commits, languages, and contribution log every hour
-    - cron: "0 * * * *"
+    # Refresh weather, IST time, commits, owl state, and contribution log every 30 minutes
+    - cron: "*/30 * * * *"
   workflow_dispatch:
   push:
     branches: [main]

@@ -113,22 +113,14 @@ def fetch_weather() -> dict[str, Any]:
         f"&timezone={urllib.parse.quote(TIMEZONE)}"
     )
     now_ist = dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30)))
+    hour, minute = now_ist.hour, now_ist.minute
     try:
         data = http_json(url)
         cur = data.get("current", {})
         code = int(cur.get("weather_code", 1))
         label, kind = WMO_WEATHER.get(code, ("Partly Cloudy", "partly"))
         temp = round(float(cur.get("temperature_2m", 28.0)))
-        is_day = bool(cur.get("is_day", 1))
-        local_time = str(cur.get("time", ""))
-        hour, minute = now_ist.hour, now_ist.minute
-        if "T" in local_time:
-            try:
-                tpart = local_time.split("T")[1]
-                hour = int(tpart.split(":")[0])
-                minute = int(tpart.split(":")[1])
-            except (ValueError, IndexError):
-                pass
+        is_day = bool(cur.get("is_day", 1 if 6 <= hour < 19 else 0))
         return {
             "city": CITY_NAME,
             "temp_c": temp,
@@ -625,28 +617,24 @@ def render_weather_window(weather: dict[str, Any], clip_id: str) -> str:
 
 
 def render_watch_winder_cabinet(pal: dict[str, Any]) -> str:
-    """Luxury 4-bay glass-front motorized watch winder cabinet (SVG 880x448 coords: x=636..852, y=36..244)."""
-    # 4 distinct watches positioned at 2x2 bay centers
+    """Luxury 4-bay glass-front watch case with all 4 watches rotating continuously together."""
     watches = [
-        # (cx, cy, case_col, bezel_col, dial_col, strap_col, hand_col, anim_class, delay, kind)
-        (692, 96, "#cbd5e1", "#047857", "#065f46", "#94a3b8", "#f8fafc", "winder-cw", "0s", "diver"),
-        (796, 96, "#eab308", "#ca8a04", "#1e3a8a", "#7c4a24", "#fde047", "winder-ccw", "-2.5s", "dress"),
-        (692, 182, "#e2e8f0", "#1e293b", "#f8fafc", "#94a3b8", "#0f172a", "winder-ccw", "-1.2s", "panda"),
-        (796, 182, "#e09f7d", "#b56e52", "#181d29", "#27272a", "#f5d0a9", "winder-cw", "-3.8s", "moon"),
+        # (cx, cy, case_col, bezel_col, dial_col, strap_col, hand_col, kind)
+        (692, 100, "#cbd5e1", "#047857", "#065f46", "#94a3b8", "#f8fafc", "diver"),
+        (796, 100, "#eab308", "#ca8a04", "#1e3a8a", "#7c4a24", "#fde047", "dress"),
+        (692, 190, "#e2e8f0", "#1e293b", "#f8fafc", "#94a3b8", "#0f172a", "panda"),
+        (796, 190, "#e09f7d", "#b56e52", "#181d29", "#27272a", "#f5d0a9", "moon"),
     ]
 
     bays_svg: list[str] = []
-    for cx, cy, case_c, bezel_c, dial_c, strap_c, hand_c, anim, delay, wkind in watches:
-        # Recessed velvet drum bay
+    for cx, cy, case_c, bezel_c, dial_c, strap_c, hand_c, wkind in watches:
         bays_svg.append(
-            f'<rect x="{cx - 42}" y="{cy - 34}" width="84" height="68" rx="6" fill="{pal["cab_bay"]}" stroke="#283347" stroke-width="1"/>'
-            f'<circle cx="{cx}" cy="{cy}" r="27" fill="#0b0f17" stroke="#334155" stroke-width="1.5"/>'
-            f'<circle cx="{cx}" cy="{cy}" r="23" fill="#131926" stroke="#c9a347" stroke-opacity="0.35" stroke-width="1"/>'
+            f'<rect x="{cx - 42}" y="{cy - 36}" width="84" height="72" rx="6" fill="{pal["cab_bay"]}" stroke="#283347" stroke-width="1"/>'
+            f'<circle cx="{cx}" cy="{cy}" r="28" fill="#0b0f17" stroke="#334155" stroke-width="1.5"/>'
+            f'<circle cx="{cx}" cy="{cy}" r="24" fill="#131926" stroke="#c9a347" stroke-opacity="0.35" stroke-width="1"/>'
         )
-        # Rotating watch on velvet cushion
         extra_dial = ""
         if wkind == "diver":
-            # Luminous dive markers + pip at 12
             extra_dial = (
                 f'<rect x="-1.5" y="-13" width="3" height="2" fill="#fde047"/>'
                 f'<rect x="-1" y="-9.5" width="2" height="2.5" fill="#f8fafc"/>'
@@ -655,7 +643,6 @@ def render_watch_winder_cabinet(pal: dict[str, Any]) -> str:
                 f'<rect x="-1" y="7" width="2" height="2.5" fill="#f8fafc"/>'
             )
         elif wkind == "dress":
-            # Gold baton indices
             extra_dial = (
                 f'<rect x="-0.8" y="-9" width="1.6" height="3" fill="#fde047"/>'
                 f'<rect x="-0.8" y="6" width="1.6" height="3" fill="#fde047"/>'
@@ -663,7 +650,6 @@ def render_watch_winder_cabinet(pal: dict[str, Any]) -> str:
                 f'<rect x="-9" y="-0.8" width="3" height="1.6" fill="#fde047"/>'
             )
         elif wkind == "panda":
-            # Red/blue GMT top bezel accent + iconic black chronograph subdials
             extra_dial = (
                 f'<path d="M-12,-4 A12.5,12.5 0 0,1 12,-4" fill="none" stroke="#dc2626" stroke-width="2.6"/>'
                 f'<circle cx="-4.5" cy="1" r="2.6" fill="#1e293b"/>'
@@ -671,7 +657,6 @@ def render_watch_winder_cabinet(pal: dict[str, Any]) -> str:
                 f'<circle cx="0" cy="5.5" r="2.2" fill="#1e293b"/>'
             )
         else:
-            # Golden moonphase arch & open-heart gear accent
             extra_dial = (
                 f'<circle cx="0" cy="-4.5" r="3" fill="#1d4ed8"/>'
                 f'<circle cx="0.6" cy="-5" r="1.7" fill="#fde047"/>'
@@ -680,49 +665,40 @@ def render_watch_winder_cabinet(pal: dict[str, Any]) -> str:
 
         bays_svg.append(
             f'<g transform="translate({cx}, {cy})">'
-            f'<g class="{anim}" style="animation-delay:{delay}">'
-            # Watch cushion + strap (vertical band)
+            f'<g class="watch-spin">'
             f'<rect x="-7" y="-21" width="14" height="42" rx="2" fill="{strap_c}"/>'
             f'<rect x="-5" y="-19" width="10" height="38" rx="1" fill="{strap_c}" opacity="0.7"/>'
-            # Metallic lugs & crown
             f'<rect x="-9" y="-14" width="18" height="28" rx="3" fill="{case_c}"/>'
             f'<rect x="12" y="-2.5" width="3.5" height="5" rx="1" fill="{case_c}"/>'
-            # Outer case & bezel
             f'<circle cx="0" cy="0" r="13.5" fill="{case_c}"/>'
             f'<circle cx="0" cy="0" r="12" fill="{bezel_c}"/>'
-            # Dial
             f'<circle cx="0" cy="0" r="9.5" fill="{dial_c}"/>'
             f"{extra_dial}"
-            # Watch hands (10:10 iconic horology pose!)
             f'<line x1="0" y1="0" x2="-4.5" y2="-4" stroke="{hand_c}" stroke-width="1.8" stroke-linecap="round"/>'
             f'<line x1="0" y1="0" x2="5.5" y2="-4.5" stroke="{hand_c}" stroke-width="1.3" stroke-linecap="round"/>'
             f'<circle cx="0" cy="0" r="1.3" fill="#c9a347"/>'
-            # Subtle sapphire crystal sheen
             f'<path d="M-6,-5 L-2,-8 L0,-6 L-4,-3 Z" fill="#ffffff" opacity="0.32"/>'
             f"</g></g>"
         )
 
     return (
-        f'<g>'
+        f"<g>"
         # Cabinet shadow on acoustic wall
-        f'<rect x="640" y="42" width="214" height="214" rx="8" fill="#000000" opacity="0.28"/>'
+        f'<rect x="640" y="42" width="214" height="206" rx="8" fill="#000000" opacity="0.28"/>'
         # Rich walnut cabinet body
-        f'<rect x="634" y="36" width="220" height="214" rx="8" fill="{pal["cab_wood"]}" stroke="{pal["cab_wood_hi"]}" stroke-width="2"/>'
-        # Gold inlaid frame
-        f'<rect x="640" y="42" width="208" height="202" rx="5" fill="{pal["cab_velvet"]}" stroke="{pal["cab_trim"]}" stroke-opacity="0.55" stroke-width="1.2"/>'
-        # Subtle warm interior cabinet downlights
+        f'<rect x="634" y="36" width="220" height="206" rx="8" fill="{pal["cab_wood"]}" stroke="{pal["cab_wood_hi"]}" stroke-width="2"/>'
+        # Gold inlaid interior frame
+        f'<rect x="640" y="42" width="208" height="194" rx="5" fill="{pal["cab_velvet"]}" stroke="{pal["cab_trim"]}" stroke-opacity="0.55" stroke-width="1.2"/>'
+        # Warm interior cabinet downlights
         f'<rect x="676" y="43" width="32" height="3" rx="1" fill="#fde68a" opacity="0.8"/>'
         f'<rect x="780" y="43" width="32" height="3" rx="1" fill="#fde68a" opacity="0.8"/>'
-        f'<polygon points="676,46 708,46 724,116 660,116" fill="#fde68a" opacity="0.06"/>'
-        f'<polygon points="780,46 812,46 828,116 764,116" fill="#fde68a" opacity="0.06"/>'
-        # 4 Rotating Watch Bays
+        f'<polygon points="676,46 708,46 724,118 660,118" fill="#fde68a" opacity="0.06"/>'
+        f'<polygon points="780,46 812,46 828,118 764,118" fill="#fde68a" opacity="0.06"/>'
+        # 4 Continuously Rotating Watch Bays
         f'{"".join(bays_svg)}'
         # Subtle glass front diagonal sheen
         f'<polygon points="644,46 692,46 644,126" fill="#ffffff" opacity="0.045"/>'
         f'<polygon points="710,46 730,46 644,186 644,160" fill="#ffffff" opacity="0.03"/>'
-        # Brass nameplate at bottom of cabinet
-        f'<rect x="692" y="226" width="104" height="14" rx="2" fill="#1e1710" stroke="{pal["cab_trim"]}" stroke-opacity="0.7" stroke-width="0.8"/>'
-        f'<text x="744" y="236" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="7.5" font-weight="700" fill="{pal["cab_trim"]}" text-anchor="middle" letter-spacing="1.2">WATCH WINDER</text>'
         f"</g>"
     )
 
@@ -758,14 +734,16 @@ def render_wall_clock(weather: dict[str, Any], pal: dict[str, Any]) -> str:
         f'<circle cx="{cx}" cy="{cy}" r="{r + 2}" fill="{pal["clock_ring"]}"/>'
         f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{pal["clock_face"]}"/>'
         f'{"".join(ticks)}'
-        # Hour hand
+        # Hour hand (advances continuously from live IST angle)
         f'<g transform="translate({cx},{cy}) rotate({hour_angle:.1f})">'
+        f'<g class="hour-hand">'
         f'<line x1="0" y1="3" x2="0" y2="-13" stroke="{pal["clock_hand"]}" stroke-width="2.5" stroke-linecap="round"/>'
-        f"</g>"
-        # Minute hand
+        f"</g></g>"
+        # Minute hand (advances continuously from live IST angle)
         f'<g transform="translate({cx},{cy}) rotate({min_angle:.1f})">'
+        f'<g class="min-hand">'
         f'<line x1="0" y1="4" x2="0" y2="-18.5" stroke="{pal["clock_hand"]}" stroke-width="1.7" stroke-linecap="round"/>'
-        f"</g>"
+        f"</g></g>"
         # Sweeping emerald second hand (60s smooth sweep!)
         f'<g transform="translate({cx},{cy})">'
         f'<g class="sec-hand">'
@@ -780,189 +758,147 @@ def render_wall_clock(weather: dict[str, Any], pal: dict[str, Any]) -> str:
     )
 
 
-def render_tuxedo_cat() -> str:
+def render_studio_owl(is_day: bool, pal: dict[str, Any]) -> str:
     """
-    Black & White Tuxedo Cat on the plush rug (pixel grid coords: x=160..212, y=72..106).
-    Multi-activity 28-second CSS choreography:
-      1) Curled up sleeping with breathing & floating Zzz (0%..36%, 92%..100%)
-      2) Waking up & arched-back stretch with bright emerald eyes (36%..50%)
-      3) Sitting upright showing white bib & socks, blinking & grooming paw (50%..74%)
-      4) Playfully batting a tiny pixel yarn ball on the rug (74%..92%)
+    Exquisite sculpted owl perched on a walnut & brass studio perch stand (SVG coords x=650..845, y=260..428).
+      - Daytime (is_day=True):  Peacefully sleeping — puffed feathers, closed crescent eyes, gentle breathing & soft zzz.
+      - Nighttime (is_day=False): Wide awake & active — luminous amber eyes glancing & blinking, curious owl head-tilt,
+                                  subtle wing ruffle & attentive posture!
     """
-    blk = "#141821"
-    blk_hi = "#272e3f"
-    wht = "#f8fafc"
-    wht_sh = "#cbd5e1"
-    pink = "#f48fb1"
-    eye = "#34d399"
+    px, py = 744, 344  # Owl torso center on the birch perch branch
 
-    # --- POSE 1: SLEEPING (curled tuxedo ball) ---
-    pose_sleep = (
-        '<g class="cat-sleep">'
-        '<rect x="171" y="99" width="24" height="3" fill="#000000" opacity="0.28"/>'
-        # Curled black tail with white tip
-        '<g class="cat-tail-sleep">'
-        f'<rect x="167" y="94" width="6" height="3" fill="{blk}"/>'
-        f'<rect x="165" y="92" width="4" height="3" fill="{blk}"/>'
-        f'<rect x="165" y="91" width="2" height="2" fill="{wht}"/>'
-        "</g>"
-        # Breathing body
-        '<g class="cat-breathe">'
-        f'<rect x="172" y="90" width="18" height="10" fill="{blk}"/>'
-        f'<rect x="174" y="88" width="14" height="3" fill="{blk}"/>'
-        f'<rect x="176" y="89" width="8" height="2" fill="{blk_hi}"/>'
-        # White chest/belly patch & white tucked paws
-        f'<rect x="175" y="97" width="11" height="3" fill="{wht}"/>'
-        f'<rect x="188" y="98" width="4" height="2" fill="{wht}"/>'
-        # Black head with white muzzle
-        f'<rect x="186" y="90" width="10" height="8" fill="{blk}"/>'
-        f'<rect x="187" y="89" width="8" height="2" fill="{blk}"/>'
-        f'<rect x="189" y="95" width="5" height="3" fill="{wht}"/>'
-        # Pointed ears
-        f'<rect x="187" y="86" width="3" height="3" fill="{blk}"/>'
-        f'<rect x="188" y="87" width="1" height="2" fill="{pink}"/>'
-        f'<rect x="192" y="86" width="3" height="3" fill="{blk}"/>'
-        f'<rect x="193" y="87" width="1" height="2" fill="{pink}"/>'
-        # Closed sleepy eyes & pink nose
-        f'<rect x="188" y="94" width="2" height="1" fill="{wht_sh}"/>'
-        f'<rect x="192" y="94" width="2" height="1" fill="{wht_sh}"/>'
-        f'<rect x="191" y="95" width="1" height="1" fill="{pink}"/>'
-        "</g>"
-        # Floating Zzz right above cat's head
-        '<g class="zzz" style="animation-delay:0s">'
-        '<rect x="194" y="82" width="3" height="1" fill="#e2e8f0"/>'
-        '<rect x="195" y="83" width="1" height="1" fill="#e2e8f0"/>'
-        '<rect x="194" y="84" width="3" height="1" fill="#e2e8f0"/>'
-        "</g>"
-        '<g class="zzz" style="animation-delay:-1.2s">'
-        '<rect x="197" y="77" width="4" height="1" fill="#cbd5e1"/>'
-        '<rect x="199" y="78" width="1" height="1" fill="#cbd5e1"/>'
-        '<rect x="198" y="79" width="1" height="1" fill="#cbd5e1"/>'
-        '<rect x="197" y="80" width="4" height="1" fill="#cbd5e1"/>'
-        "</g>"
-        "</g>"
+    # Sculptural walnut & brass perch stand (branch at y=384, base on floor y=418)
+    perch = (
+        f"<g>"
+        # Floor shadow
+        f'<ellipse cx="{px}" cy="422" rx="44" ry="7" fill="#000000" opacity="0.32"/>'
+        # Weighted obsidian-brass base
+        f'<rect x="{px - 36}" y="414" width="72" height="7" rx="3.5" fill="#1b202b" stroke="{pal["cab_trim"]}" stroke-opacity="0.6" stroke-width="1"/>'
+        # Vertical brass-walnut stem
+        f'<rect x="{px - 4}" y="384" width="8" height="31" fill="{pal["cab_wood"]}"/>'
+        f'<rect x="{px - 4}" y="384" width="2.5" height="31" fill="{pal["cab_wood_hi"]}"/>'
+        f'<rect x="{px - 6}" y="410" width="12" height="4" rx="1" fill="{pal["cab_trim"]}"/>'
+        # Organic horizontal driftwood perch bar
+        f'<path d="M{px - 58},386 Q{px - 20},380 {px + 54},383 L{px + 58},377 L{px + 62},380 L{px + 55},388 Q{px - 15},388 {px - 58},392 Z" fill="#6b4a33"/>'
+        f'<path d="M{px - 58},386 Q{px - 20},380 {px + 54},383 L{px + 54},385 Q{px - 20},383 {px - 58},388 Z" fill="#8b6245"/>'
+        # Little wooden twig & leaf accent on left tip of perch
+        f'<path d="M{px - 46},385 L{px - 58},375" stroke="#6b4a33" stroke-width="2.5" stroke-linecap="round"/>'
+        f'<ellipse cx="{px - 60}" cy="372" rx="5" ry="2.8" transform="rotate(-25 {px - 60} 372)" fill="#16a34a"/>'
+        f"</g>"
     )
 
-    # --- POSE 2: WAKING UP & BIG ARCHED STRETCH ---
-    pose_wake = (
-        '<g class="cat-wake">'
-        '<rect x="169" y="99" width="28" height="3" fill="#000000" opacity="0.28"/>'
-        # High proud black tail with white tip
-        f'<rect x="171" y="77" width="2" height="11" fill="{blk}"/>'
-        f'<rect x="170" y="75" width="2" height="3" fill="{wht}"/>'
-        # Arched back
-        f'<rect x="172" y="85" width="11" height="9" fill="{blk}"/>'
-        f'<rect x="174" y="83" width="8" height="3" fill="{blk}"/>'
-        f'<rect x="176" y="84" width="4" height="2" fill="{blk_hi}"/>'
-        # Hind legs with white socks
-        f'<rect x="172" y="94" width="3" height="4" fill="{blk}"/>'
-        f'<rect x="172" y="98" width="4" height="2" fill="{wht}"/>'
-        # Front stretched torso + extended white paws
-        f'<rect x="182" y="90" width="9" height="6" fill="{blk}"/>'
-        f'<rect x="185" y="94" width="6" height="3" fill="{wht}"/>'
-        f'<rect x="190" y="97" width="7" height="3" fill="{wht}"/>'
-        # Alert head with bright emerald eyes!
-        f'<rect x="187" y="86" width="9" height="8" fill="{blk}"/>'
-        f'<rect x="188" y="83" width="2" height="3" fill="{blk}"/>'
-        f'<rect x="189" y="84" width="1" height="2" fill="{pink}"/>'
-        f'<rect x="193" y="83" width="2" height="3" fill="{blk}"/>'
-        f'<rect x="194" y="84" width="1" height="2" fill="{pink}"/>'
-        f'<rect x="190" y="91" width="5" height="3" fill="{wht}"/>'
-        f'<rect x="189" y="89" width="2" height="2" fill="{eye}"/>'
-        f'<rect x="193" y="89" width="2" height="2" fill="{eye}"/>'
-        f'<rect x="192" y="91" width="1" height="1" fill="{pink}"/>'
-        # Little pixel sparkle '!' awake pop
-        '<rect x="198" y="80" width="1" height="3" fill="#fde047"/>'
-        '<rect x="198" y="84" width="1" height="1" fill="#fde047"/>'
-        "</g>"
+    # Tail feathers peeking cleanly below the perch
+    tail = (
+        f'<g>'
+        f'<path d="M{px - 12},386 L{px - 7},404 L{px},400 L{px + 7},404 L{px + 12},386 Z" fill="#4a3328"/>'
+        f'<line x1="{px - 5}" y1="388" x2="{px - 5}" y2="401" stroke="#36241b" stroke-width="1.2"/>'
+        f'<line x1="{px}" y1="388" x2="{px}" y2="399" stroke="#36241b" stroke-width="1.2"/>'
+        f'<line x1="{px + 5}" y1="388" x2="{px + 5}" y2="401" stroke="#36241b" stroke-width="1.2"/>'
+        f"</g>"
     )
 
-    # --- POSE 3: SITTING UPRIGHT, BLINKING & GROOMING PAW ---
-    pose_sit = (
-        '<g class="cat-sit">'
-        '<rect x="174" y="99" width="18" height="3" fill="#000000" opacity="0.28"/>'
-        # Swishing tail on the left
-        '<g class="cat-tail-sit">'
-        f'<rect x="169" y="95" width="7" height="3" fill="{blk}"/>'
-        f'<rect x="167" y="92" width="3" height="4" fill="{blk}"/>'
-        f'<rect x="167" y="90" width="2" height="2" fill="{wht}"/>'
-        "</g>"
-        # Upright seated tuxedo body
-        f'<rect x="176" y="85" width="13" height="14" fill="{blk}"/>'
-        f'<rect x="177" y="84" width="11" height="3" fill="{blk}"/>'
-        f'<rect x="177" y="87" width="2" height="8" fill="{blk_hi}"/>'
-        # Signature white tuxedo chest bib
-        f'<rect x="181" y="86" width="6" height="8" fill="{wht}"/>'
-        f'<rect x="182" y="94" width="4" height="3" fill="{wht}"/>'
-        # White front socks
-        f'<rect x="179" y="97" width="4" height="3" fill="{wht}"/>'
-        f'<rect x="185" y="97" width="4" height="3" fill="{wht}"/>'
-        # Raised grooming paw (animates up/down!)
-        '<g class="cat-groom">'
-        f'<rect x="187" y="86" width="4" height="3" fill="{wht}"/>'
-        "</g>"
-        # Regal upright head
-        f'<rect x="178" y="76" width="10" height="9" fill="{blk}"/>'
-        f'<rect x="178" y="73" width="3" height="3" fill="{blk}"/>'
-        f'<rect x="179" y="74" width="1" height="2" fill="{pink}"/>'
-        f'<rect x="185" y="73" width="3" height="3" fill="{blk}"/>'
-        f'<rect x="186" y="74" width="1" height="2" fill="{pink}"/>'
-        # White chin/muzzle
-        f'<rect x="180" y="82" width="6" height="3" fill="{wht}"/>'
-        f'<rect x="182" y="81" width="2" height="1" fill="{wht}"/>'
-        # Bright blinking emerald eyes
-        '<g class="cat-blink">'
-        f'<rect x="180" y="79" width="2" height="2" fill="{eye}"/>'
-        f'<rect x="184" y="79" width="2" height="2" fill="{eye}"/>'
-        "</g>"
-        f'<rect x="183" y="82" width="1" height="1" fill="{pink}"/>'
-        "</g>"
+    # Gripped golden talons wrapping over the branch
+    talons = (
+        f'<g fill="#d97706" stroke="#92400e" stroke-width="0.7">'
+        f'<rect x="{px - 14}" y="378" width="4" height="9" rx="2"/>'
+        f'<rect x="{px - 9}" y="379" width="4" height="9" rx="2"/>'
+        f'<rect x="{px + 5}" y="379" width="4" height="9" rx="2"/>'
+        f'<rect x="{px + 10}" y="378" width="4" height="9" rx="2"/>'
+        f"</g>"
     )
 
-    # --- POSE 4: PLAYFULLY BATTING YARN BALL ---
-    pose_play = (
-        '<g class="cat-play">'
-        '<rect x="172" y="99" width="24" height="3" fill="#000000" opacity="0.28"/>'
-        # Excited upright wagging tail
-        '<g class="cat-tail-play">'
-        f'<rect x="173" y="81" width="2" height="10" fill="{blk}"/>'
-        f'<rect x="172" y="79" width="2" height="3" fill="{wht}"/>'
-        "</g>"
-        # Crouched playful body
-        f'<rect x="175" y="89" width="14" height="9" fill="{blk}"/>'
-        f'<rect x="177" y="88" width="10" height="2" fill="{blk_hi}"/>'
-        f'<rect x="175" y="97" width="4" height="3" fill="{wht}"/>'
-        f'<rect x="182" y="96" width="5" height="3" fill="{wht}"/>'
-        # Batting white front paw (swats toward yarn!)
-        '<g class="cat-bat">'
-        f'<rect x="189" y="92" width="6" height="3" fill="{blk}"/>'
-        f'<rect x="193" y="92" width="4" height="3" fill="{wht}"/>'
-        "</g>"
-        # Focused head looking at yarn ball
-        f'<rect x="186" y="82" width="10" height="8" fill="{blk}"/>'
-        f'<rect x="187" y="79" width="2" height="3" fill="{blk}"/>'
-        f'<rect x="188" y="80" width="1" height="2" fill="{pink}"/>'
-        f'<rect x="193" y="79" width="2" height="3" fill="{blk}"/>'
-        f'<rect x="194" y="80" width="1" height="2" fill="{pink}"/>'
-        f'<rect x="190" y="87" width="5" height="3" fill="{wht}"/>'
-        f'<rect x="190" y="85" width="2" height="2" fill="{eye}"/>'
-        f'<rect x="194" y="85" width="2" height="2" fill="{eye}"/>'
-        f'<rect x="193" y="87" width="1" height="1" fill="{pink}"/>'
-        "</g>"
+    # Layered owl plumage body (tawny-chestnut wings + scalloped cream belly)
+    wings_cls_l = "owl-wing-l" if not is_day else ""
+    wings_cls_r = "owl-wing-r" if not is_day else ""
+    body_cls = "owl-breathe" if is_day else "owl-alert"
+
+    body = (
+        f'<g class="{body_cls}">'
+        # Left & right sculpted folded wings
+        f'<g class="{wings_cls_l}">'
+        f'<path d="M{px - 18},324 C{px - 36},334 {px - 35},366 {px - 17},382 C{px - 11},374 {px - 11},346 {px - 18},324 Z" fill="#5c4033" stroke="#3e2a21" stroke-width="1.2"/>'
+        f'<path d="M{px - 28},344 Q{px - 22},348 {px - 16},345" fill="none" stroke="#8c6854" stroke-width="1.4" stroke-linecap="round"/>'
+        f'<path d="M{px - 29},356 Q{px - 22},360 {px - 16},357" fill="none" stroke="#8c6854" stroke-width="1.4" stroke-linecap="round"/>'
+        f'<path d="M{px - 26},368 Q{px - 21},371 {px - 16},368" fill="none" stroke="#8c6854" stroke-width="1.4" stroke-linecap="round"/>'
+        f"</g>"
+        f'<g class="{wings_cls_r}">'
+        f'<path d="M{px + 18},324 C{px + 36},334 {px + 35},366 {px + 17},382 C{px + 11},374 {px + 11},346 {px + 18},324 Z" fill="#5c4033" stroke="#3e2a21" stroke-width="1.2"/>'
+        f'<path d="M{px + 16},345 Q{px + 22},348 {px + 28},344" fill="none" stroke="#8c6854" stroke-width="1.4" stroke-linecap="round"/>'
+        f'<path d="M{px + 16},357 Q{px + 22},360 {px + 29},356" fill="none" stroke="#8c6854" stroke-width="1.4" stroke-linecap="round"/>'
+        f'<path d="M{px + 16},368 Q{px + 21},371 {px + 26},368" fill="none" stroke="#8c6854" stroke-width="1.4" stroke-linecap="round"/>'
+        f"</g>"
+        # Warm cream feathered chest
+        f'<ellipse cx="{px}" cy="354" rx="22" ry="29" fill="#efe2cc"/>'
+        f'<ellipse cx="{px}" cy="356" rx="18" ry="24" fill="#f7eedc"/>'
+        # Delicate scalloped chest feather markings
+        f'<g fill="none" stroke="#b69b7a" stroke-width="1.3" stroke-linecap="round">'
+        f'<path d="M{px - 12},342 Q{px - 8},346 {px - 4},342"/><path d="M{px + 4},342 Q{px + 8},346 {px + 12},342"/>'
+        f'<path d="M{px - 15},352 Q{px - 10},356 {px - 5},352"/><path d="M{px - 3},353 Q{px},357 {px + 3},353"/><path d="M{px + 5},352 Q{px + 10},356 {px + 15},352"/>'
+        f'<path d="M{px - 12},363 Q{px - 7},367 {px - 2},363"/><path d="M{px + 2},363 Q{px + 7},367 {px + 12},363"/>'
+        f'<path d="M{px - 6},372 Q{px},376 {px + 6},372"/>'
+        f"</g>"
+        f"</g>"
     )
 
-    # Pixel yarn ball on the rug (rolls slightly when batted!)
-    yarn_ball = (
-        '<g class="yarn-roll">'
-        '<rect x="200" y="96" width="5" height="4" fill="#f43f5e"/>'
-        '<rect x="201" y="95" width="3" height="6" fill="#f43f5e"/>'
-        '<rect x="201" y="96" width="2" height="1" fill="#fda4af"/>'
-        '<rect x="202" y="98" width="2" height="1" fill="#be123c"/>'
-        '<rect x="205" y="99" width="3" height="1" fill="#fb7185"/>'
-        "</g>"
+    # Owl Head (feathered ear tufts, crisp heart-shaped facial disc, beak, day/night eyes!)
+    head_cls = "owl-head-sleep" if is_day else "owl-head-active"
+    if is_day:
+        # Peaceful closed crescent eyes + soft floating Zzz
+        eyes = (
+            f'<path d="M{px - 14},312 Q{px - 9},317 {px - 4},312" fill="none" stroke="#3e2a21" stroke-width="2.2" stroke-linecap="round"/>'
+            f'<path d="M{px + 4},312 Q{px + 9},317 {px + 14},312" fill="none" stroke="#3e2a21" stroke-width="2.2" stroke-linecap="round"/>'
+        )
+        zzz = (
+            f'<g class="zzz" style="animation-delay:0s">'
+            f'<text x="{px + 24}" y="294" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="800" fill="#cbd5e1">z</text>'
+            f"</g>"
+            f'<g class="zzz" style="animation-delay:-1.3s">'
+            f'<text x="{px + 34}" y="280" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14" font-weight="800" fill="#94a3b8">Z</text>'
+            f"</g>"
+        )
+    else:
+        # Luminous wide-awake amber-gold eyes with blinking + subtle glance!
+        eyes = (
+            f'<g class="owl-blink">'
+            f'<circle cx="{px - 9.5}" cy="312" r="6.8" fill="#1e1712"/>'
+            f'<circle cx="{px - 9.5}" cy="312" r="5.6" fill="#f59e0b"/>'
+            f'<circle cx="{px - 9.5}" cy="312" r="3.4" fill="#fbbf24"/>'
+            f'<g class="owl-glance">'
+            f'<circle cx="{px - 9.5}" cy="312" r="2.7" fill="#0f172a"/>'
+            f'<circle cx="{px - 10.8}" cy="310.4" r="1.2" fill="#ffffff"/>'
+            f"</g>"
+            f'<circle cx="{px + 9.5}" cy="312" r="6.8" fill="#1e1712"/>'
+            f'<circle cx="{px + 9.5}" cy="312" r="5.6" fill="#f59e0b"/>'
+            f'<circle cx="{px + 9.5}" cy="312" r="3.4" fill="#fbbf24"/>'
+            f'<g class="owl-glance">'
+            f'<circle cx="{px + 9.5}" cy="312" r="2.7" fill="#0f172a"/>'
+            f'<circle cx="{px + 8.2}" cy="310.4" r="1.2" fill="#ffffff"/>'
+            f"</g>"
+            f"</g>"
+        )
+        zzz = ""
+
+    head = (
+        f'<g class="{head_cls}">'
+        # Dramatic feathered ear tufts
+        f'<path d="M{px - 22},301 L{px - 28},283 L{px - 11},294 Z" fill="#5c4033" stroke="#3e2a21" stroke-width="1"/>'
+        f'<path d="M{px - 22},298 L{px - 25},287 L{px - 15},294 Z" fill="#8c6854"/>'
+        f'<path d="M{px + 22},301 L{px + 28},283 L{px + 11},294 Z" fill="#5c4033" stroke="#3e2a21" stroke-width="1"/>'
+        f'<path d="M{px + 22},298 L{px + 25},287 L{px + 15},294 Z" fill="#8c6854"/>'
+        # Crown & round owl head
+        f'<ellipse cx="{px}" cy="312" rx="25" ry="20" fill="#6b4c3b" stroke="#3e2a21" stroke-width="1.2"/>'
+        # Crisp heart-shaped cream facial disc
+        f'<path d="M{px},305 C{px - 5},296 {px - 22},298 {px - 21},313 C{px - 20},325 {px - 6},327 {px},330 C{px + 6},327 {px + 20},325 {px + 21},313 C{px + 22},298 {px + 5},296 {px},305 Z" fill="#faf3e3" stroke="#9d7b60" stroke-width="1.2"/>'
+        # Forehead V-brow plumage accent
+        f'<path d="M{px - 14},301 L{px},308 L{px + 14},301" fill="none" stroke="#5c4033" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
+        f"{eyes}"
+        # Sculpted golden beak
+        f'<path d="M{px - 3.5},317 L{px + 3.5},317 L{px},325 Z" fill="#f59e0b" stroke="#b45309" stroke-width="0.9" stroke-linejoin="round"/>'
+        f'<path d="M{px - 1.5},318 L{px + 1.5},318 L{px},322 Z" fill="#fde047"/>'
+        f"</g>"
     )
 
-    return pose_sleep + pose_wake + pose_sit + pose_play + yarn_ball
+    return f"<g>{perch}{tail}{body}{talons}{head}{zzz}</g>"
 
 
 def build_pixel_room_svg(
@@ -1035,70 +971,47 @@ def build_pixel_room_svg(
     .sway {{ transform-origin: 22px 82px; animation: sway 5.4s ease-in-out infinite; }}
     @keyframes sway {{ 0%,100% {{ transform: rotate(0deg); }} 50% {{ transform: rotate(2.2deg); }} }}
 
-    /* Live sweeping clock second hand */
+    /* Live continuous clock hands */
     .sec-hand {{ animation: sweep 60s linear infinite; }}
+    .min-hand {{ animation: sweep 3600s linear infinite; }}
+    .hour-hand {{ animation: sweep 43200s linear infinite; }}
     @keyframes sweep {{ from {{ transform: rotate(0deg); }} to {{ transform: rotate(360deg); }} }}
 
-    /* Motorized luxury watch winders (rotate -> pause -> rotate) */
-    .winder-cw {{ animation: winderCW 11s ease-in-out infinite; }}
-    @keyframes winderCW {{
-      0%, 15% {{ transform: rotate(0deg); }}
-      48%, 62% {{ transform: rotate(180deg); }}
-      92%, 100% {{ transform: rotate(360deg); }}
+    /* All 4 luxury watches rotating continuously in sync */
+    .watch-spin {{ animation: watchSpin 10s linear infinite; }}
+    @keyframes watchSpin {{ from {{ transform: rotate(0deg); }} to {{ transform: rotate(360deg); }} }}
+
+    /* Owl animations (daytime sleeping vs nighttime active) */
+    .owl-breathe {{ transform-origin: 744px 376px; animation: owlBr 4.2s ease-in-out infinite; }}
+    @keyframes owlBr {{ 0%,100% {{ transform: scaleY(1); }} 50% {{ transform: scaleY(1.035); }} }}
+    .owl-head-sleep {{ transform-origin: 744px 326px; animation: owlNod 6.5s ease-in-out infinite; }}
+    @keyframes owlNod {{ 0%,100% {{ transform: rotate(0deg) translateY(0px); }} 50% {{ transform: rotate(2.5deg) translateY(1.5px); }} }}
+    .owl-head-active {{ transform-origin: 744px 326px; animation: owlTilt 7.5s ease-in-out infinite; }}
+    @keyframes owlTilt {{
+      0%, 22% {{ transform: rotate(0deg); }}
+      32%, 44% {{ transform: rotate(-10deg); }}
+      56%, 68% {{ transform: rotate(9deg); }}
+      78%, 100% {{ transform: rotate(0deg); }}
     }}
-    .winder-ccw {{ animation: winderCCW 12.5s ease-in-out infinite; }}
-    @keyframes winderCCW {{
-      0%, 14% {{ transform: rotate(0deg); }}
-      46%, 60% {{ transform: rotate(-180deg); }}
-      90%, 100% {{ transform: rotate(-360deg); }}
-    }}
-
-    /* Multi-activity Tuxedo Cat 28-second choreography */
-    .cat-sleep {{ animation: poseSleep 28s steps(1) infinite; }}
-    @keyframes poseSleep {{ 0%, 92% {{ opacity: 1; }} 36%, 91.9% {{ opacity: 0; }} }}
-
-    .cat-wake {{ animation: poseWake 28s steps(1) infinite; }}
-    @keyframes poseWake {{ 0%, 35.9% {{ opacity: 0; }} 36%, 49.9% {{ opacity: 1; }} 50%, 100% {{ opacity: 0; }} }}
-
-    .cat-sit {{ animation: poseSit 28s steps(1) infinite; }}
-    @keyframes poseSit {{ 0%, 49.9% {{ opacity: 0; }} 50%, 73.9% {{ opacity: 1; }} 74%, 100% {{ opacity: 0; }} }}
-
-    .cat-play {{ animation: posePlay 28s steps(1) infinite; }}
-    @keyframes posePlay {{ 0%, 73.9% {{ opacity: 0; }} 74%, 91.9% {{ opacity: 1; }} 92%, 100% {{ opacity: 0; }} }}
-
-    /* Cat sub-animations */
-    .cat-breathe {{ transform-origin: 184px 97px; animation: catBr 3.6s ease-in-out infinite; }}
-    @keyframes catBr {{ 0%,100% {{ transform: scaleY(1); }} 50% {{ transform: scaleY(1.05); }} }}
-    .cat-tail-sleep {{ transform-origin: 173px 96px; animation: tailSlp 3.2s ease-in-out infinite; }}
-    @keyframes tailSlp {{ 0%,100% {{ transform: rotate(0deg); }} 50% {{ transform: rotate(-12deg); }} }}
-    .cat-tail-sit {{ transform-origin: 176px 97px; animation: tailSit 2.2s ease-in-out infinite; }}
-    @keyframes tailSit {{ 0%,100% {{ transform: rotate(0deg); }} 50% {{ transform: rotate(15deg); }} }}
-    .cat-tail-play {{ transform-origin: 175px 90px; animation: tailPlay 1.1s ease-in-out infinite; }}
-    @keyframes tailPlay {{ 0%,100% {{ transform: rotate(-10deg); }} 50% {{ transform: rotate(14deg); }} }}
-    .cat-blink {{ animation: catBlink 3.4s steps(1) infinite; }}
-    @keyframes catBlink {{ 0%, 92%, 100% {{ opacity: 1; }} 94%, 97% {{ opacity: 0; }} }}
-    .cat-groom {{ animation: catGroom 1.6s ease-in-out infinite; }}
-    @keyframes catGroom {{ 0%,100% {{ transform: translate(0px, 0px); }} 50% {{ transform: translate(-1px, -3px); }} }}
-    .cat-bat {{ transform-origin: 189px 93px; animation: catBat 0.9s ease-in-out infinite; }}
-    @keyframes catBat {{ 0%,100% {{ transform: rotate(0deg); }} 50% {{ transform: rotate(-16deg) translateX(2px); }} }}
-    .yarn-roll {{ animation: yarnRoll 28s ease-in-out infinite; }}
-    @keyframes yarnRoll {{
-      0%, 74% {{ transform: translateX(0px); }}
-      78% {{ transform: translateX(4px); }}
-      82% {{ transform: translateX(1px); }}
-      86% {{ transform: translateX(5px); }}
-      91% {{ transform: translateX(0px); }}
-      100% {{ transform: translateX(0px); }}
-    }}
-    .zzz {{ animation: zzz 3.2s ease-out infinite; }}
-    @keyframes zzz {{ 0% {{ transform: translate(0px, 0px); opacity: 0; }} 28% {{ opacity: 0.95; }} 100% {{ transform: translate(4px, -8px); opacity: 0; }} }}
+    .owl-alert {{ transform-origin: 744px 376px; animation: owlAlert 4.5s ease-in-out infinite; }}
+    @keyframes owlAlert {{ 0%,100% {{ transform: scaleY(1); }} 50% {{ transform: scaleY(1.02); }} }}
+    .owl-blink {{ animation: owlBlink 4.2s steps(1) infinite; }}
+    @keyframes owlBlink {{ 0%, 91%, 100% {{ opacity: 1; }} 93%, 96% {{ opacity: 0.08; }} }}
+    .owl-glance {{ animation: owlGlance 6s ease-in-out infinite; }}
+    @keyframes owlGlance {{ 0%, 30%, 100% {{ transform: translateX(0px); }} 42%, 56% {{ transform: translateX(1.6px); }} 70%, 84% {{ transform: translateX(-1.6px); }} }}
+    .owl-wing-l {{ transform-origin: 726px 330px; animation: wingL 8.5s ease-in-out infinite; }}
+    @keyframes wingL {{ 0%, 72%, 100% {{ transform: rotate(0deg); }} 80% {{ transform: rotate(10deg); }} 88% {{ transform: rotate(-2deg); }} }}
+    .owl-wing-r {{ transform-origin: 762px 330px; animation: wingR 8.5s ease-in-out infinite; }}
+    @keyframes wingR {{ 0%, 72%, 100% {{ transform: rotate(0deg); }} 80% {{ transform: rotate(-10deg); }} 88% {{ transform: rotate(2deg); }} }}
+    .zzz {{ animation: zzz 3.4s ease-out infinite; }}
+    @keyframes zzz {{ 0% {{ transform: translate(0px, 0px); opacity: 0; }} 28% {{ opacity: 0.9; }} 100% {{ transform: translate(6px, -16px); opacity: 0; }} }}
 
     @media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; }} }}
   </style>
   <defs>
     <clipPath id="{clip_room}"><rect width="880" height="448" rx="14"/></clipPath>
     <clipPath id="{clip_sky}"><rect x="9" y="12" width="46" height="42"/></clipPath>
-    <clipPath id="{clip_screen}"><rect x="314" y="167" width="260" height="76"/></clipPath>
+    <clipPath id="{clip_screen}"><rect x="314" y="167" width="260" height="90"/></clipPath>
   </defs>
 
   <g clip-path="url(#{clip_room})">
@@ -1202,38 +1115,21 @@ def build_pixel_room_svg(
       <!-- Iconic Silver Aluminum Chin -->
       <rect x="74" y="68" width="74" height="5" fill="{pal["alu_light"]}"/>
       <rect x="74" y="72" width="74" height="1" fill="{pal["alu_dark"]}"/>
-      <!-- Crisp minimal pixel Apple mark centered on chin -->
-      <rect x="111" y="69" width="1" height="1" fill="#475569"/>
-      <rect x="110" y="70" width="2" height="2" fill="#475569"/>
-      <rect x="112" y="71" width="1" height="1" fill="#475569"/>
 
-      <!-- macOS Desktop Wallpaper + Menu Bar + Dock (inside x=76..146, y=34..66) -->
-      <rect x="76" y="34" width="70" height="32" fill="#0f172a"/>
-      <rect x="76" y="34" width="70" height="14" fill="#172554" opacity="0.6"/>
-      <rect x="76" y="48" width="70" height="18" fill="#134e4a" opacity="0.35"/>
+      <!-- Clean Minimalist macOS Desktop + Full Terminal Window (no dock clutter) -->
+      <rect x="76" y="34" width="70" height="32" fill="#0d1320"/>
       <!-- macOS Menu Bar -->
-      <rect x="76" y="34" width="70" height="3" fill="#090d16" opacity="0.9"/>
+      <rect x="76" y="34" width="70" height="3" fill="#090d16"/>
       <rect x="78" y="35" width="1" height="1" fill="#f8fafc"/>
       <rect x="81" y="35" width="4" height="1" fill="#cbd5e1"/>
       <rect x="87" y="35" width="3" height="1" fill="#94a3b8"/>
       <rect x="139" y="35" width="5" height="1" fill="#cbd5e1"/>
-      <!-- macOS Terminal Window -->
-      <rect x="78" y="38" width="66" height="24" fill="#0b101b"/>
+      <!-- Full macOS Terminal Window -->
+      <rect x="78" y="38" width="66" height="27" fill="#0b101b"/>
       <rect x="78" y="38" width="66" height="4" fill="#1a2234"/>
       <rect x="80" y="39" width="1" height="1" fill="#ff5f56"/>
       <rect x="82" y="39" width="1" height="1" fill="#ffbd2e"/>
       <rect x="84" y="39" width="1" height="1" fill="#27c93f"/>
-      <!-- Miniature macOS Dock -->
-      <rect x="92" y="63" width="38" height="3" fill="#1e293b" opacity="0.9"/>
-      <rect x="94" y="64" width="2" height="2" fill="#38bdf8"/>
-      <rect x="98" y="64" width="2" height="2" fill="#0f172a"/>
-      <rect x="102" y="64" width="2" height="2" fill="#22d3ee"/>
-      <rect x="106" y="64" width="2" height="2" fill="#10b981"/>
-      <rect x="110" y="64" width="2" height="2" fill="#facc15"/>
-      <rect x="114" y="64" width="2" height="2" fill="#fb7185"/>
-      <rect x="118" y="64" width="2" height="2" fill="#a78bfa"/>
-      <rect x="122" y="64" width="2" height="2" fill="#94a3b8"/>
-      <rect x="126" y="64" width="2" height="2" fill="#e2e8f0"/>
 
       <!-- APPLE MAGIC KEYBOARD & MAGIC TRACKPAD -->
       <rect x="84" y="78" width="32" height="2" fill="{pal["alu_light"]}"/>
@@ -1257,26 +1153,15 @@ def build_pixel_room_svg(
         <rect x="146" y="65" width="1" height="2" fill="#cbd5e1"/>
       </g>
 
-      <!-- PLUSH GEOMETRIC RUG (under tuxedo cat) -->
-      <rect x="158" y="93" width="56" height="14" fill="{pal["rug_border"]}"/>
-      <rect x="160" y="94" width="52" height="12" fill="{pal["rug_main"]}"/>
-      <rect x="162" y="95" width="48" height="1" fill="{pal["rug_accent"]}" opacity="0.65"/>
-      <rect x="162" y="104" width="48" height="1" fill="{pal["rug_accent"]}" opacity="0.65"/>
-      <!-- Fringes -->
-      <rect x="156" y="94" width="2" height="1" fill="{pal["rug_accent"]}"/>
-      <rect x="156" y="97" width="2" height="1" fill="{pal["rug_accent"]}"/>
-      <rect x="156" y="100" width="2" height="1" fill="{pal["rug_accent"]}"/>
-      <rect x="156" y="103" width="2" height="1" fill="{pal["rug_accent"]}"/>
-      <rect x="214" y="94" width="2" height="1" fill="{pal["rug_accent"]}"/>
-      <rect x="214" y="97" width="2" height="1" fill="{pal["rug_accent"]}"/>
-      <rect x="214" y="100" width="2" height="1" fill="{pal["rug_accent"]}"/>
-      <rect x="214" y="103" width="2" height="1" fill="{pal["rug_accent"]}"/>
-
-      <!-- MULTI-ACTIVITY BLACK & WHITE TUXEDO CAT -->
-      {render_tuxedo_cat()}
     </g>
 
     <!-- CRISP VECTOR OVERLAYS (880x448) -->
+    <!-- Crisp Iconic Apple Logo centered on the Mac's silver aluminum chin -->
+    <g transform="translate(444, 281.5) scale(0.56)" fill="#334155">
+      <path d="M 3.2,-12.5 C 4.3,-13.8 5.0,-15.6 4.8,-17.4 C 3.2,-17.3 1.3,-16.3 0.2,-15.0 C -0.8,-13.8 -1.6,-12.0 -1.3,-10.3 C 0.4,-10.2 2.1,-11.2 3.2,-12.5 Z"/>
+      <path d="M 8.6,-1.6 C 8.6,-5.1 11.4,-6.8 11.6,-6.9 C 9.9,-9.3 7.4,-9.6 6.5,-9.7 C 4.3,-9.9 2.2,-8.4 1.1,-8.4 C 0.0,-8.4 -1.7,-9.7 -3.5,-9.6 C -5.8,-9.6 -8.0,-8.2 -9.2,-6.1 C -11.7,-1.8 -9.8,4.6 -7.4,8.1 C -6.2,9.8 -4.8,11.7 -3.0,11.6 C -1.2,11.5 -0.5,10.5 1.7,10.5 C 3.8,10.5 4.4,11.6 6.3,11.6 C 8.2,11.5 9.4,9.8 10.6,8.1 C 12.0,6.1 12.5,4.2 12.6,4.1 C 12.5,4.0 8.6,2.5 8.6,-1.6 Z"/>
+    </g>
+
     <!-- Small Minimalist Horology Wall Clock (live Coimbatore IST time) -->
     {render_wall_clock(weather, pal)}
 
@@ -1286,8 +1171,11 @@ def build_pixel_room_svg(
     <text x="498" y="61" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" font-weight="800" fill="{pal["text_primary"]}" text-anchor="middle" letter-spacing="1">@{esc(profile["login"])}</text>
     <text x="498" y="77" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="8.2" font-weight="600" fill="{pal["accent_cyan"]}" text-anchor="middle" letter-spacing="0.5">{esc(weather_line)}</text>
 
-    <!-- Luxury 4-Bay Motorized Watch Winder Cabinet -->
+    <!-- Luxury 4-Bay Continuous Watch Collection Cabinet -->
     {render_watch_winder_cabinet(pal)}
+
+    <!-- Studio Owl (sleeps during daytime, wide awake & active at night!) -->
+    {render_studio_owl(weather["is_day"], pal)}
 
     <!-- macOS Terminal Header & Scrolling Commits -->
     <text x="352" y="162" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="8.5" font-weight="700" fill="#94a3b8">keshav@mac — git log --oneline</text>
@@ -1736,7 +1624,7 @@ def build_studio_log_svg(
   <rect x="0.5" y="0.5" width="879" height="219" rx="12" fill="{pal["card_bg"]}" stroke="{pal["card_border"]}" stroke-width="1"/>
 
   <!-- Header -->
-  <text x="24" y="31" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" font-weight="700" fill="{pal["text_primary"]}" letter-spacing="0.6">&gt; STUDIO LOG  ·  COMMIT SNAKE</text>
+  <text x="24" y="31" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" font-weight="700" fill="{pal["text_primary"]}" letter-spacing="0.6">&gt; STUDIO LOG</text>
   <text x="{legend_x + 30}" y="31" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10" fill="{pal["text_muted"]}" text-anchor="end">Less</text>
   {legend_squares}
   <text x="{legend_x + 116}" y="31" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10" fill="{pal["text_muted"]}">More</text>
