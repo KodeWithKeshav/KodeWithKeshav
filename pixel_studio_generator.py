@@ -953,165 +953,120 @@ def render_windowsill_owl(is_day: bool) -> str:
     )
 
 
-def render_tactical_wall_and_floor(pal: dict[str, Any]) -> str:
+def render_aesthetic_credenza(pal: dict[str, Any]) -> str:
     """
-    Left-side covert-atelier setup beneath the window (SVG coords x=32..216, y=252..406):
-      - Wall (y=254..334): Matte-steel perforated tactical gear pegboard with warm edge backlight,
-        mounting a suppressed tactical carbine, suppressed sidearm, tactical blade, magazines & optics.
-      - Floor (y=346..402): Ribbed armored tactical hard case with brass latches & pulsing status LED
-        paired with a warm smoked-glass & brass Edison filament floor lantern.
+    Mid-century aesthetic interior corner beneath the window (SVG coords x=32..214, y=258..404):
+      - Fluted walnut low credenza on tapered legs with brushed-brass ferrules and pulls
+      - Left: Ribbed Noguchi Akari-style rice-paper & stone table lamp with soft warm halo
+      - Center: Sculptural matte ceramic vase with gently swaying eucalyptus botanical stems
+      - Right: Stacked linen art books topped with a softly flickering amber-glass candle
     """
-    # Subtle pegboard perforation holes grid
-    holes = "".join(
-        f'<circle cx="{hx}" cy="{hy}" r="0.9" fill="#070a10" opacity="0.75"/>'
-        for hx in range(44, 208, 12)
-        for hy in range(264, 330, 11)
-    )
-
+    gid = pal["card_bg"].lstrip("#")
     return (
         f"<g>"
-        # === WALL-MOUNTED PERFORATED STEEL TACTICAL PEGBOARD (x=34..214, y=254..334) ===
-        f"<g>"
-        # Subtle warm recessed backlight halo behind pegboard
-        f'<rect x="32" y="252" width="184" height="84" rx="5" fill="{pal["led_glow"]}" opacity="{pal["led_op"]}"/>'
-        # Drop shadow
-        f'<rect x="37" y="257" width="180" height="80" rx="4" fill="#000000" opacity="0.35"/>'
-        # Matte gunmetal perforated steel panel with dark bezel
-        f'<rect x="34" y="254" width="180" height="80" rx="4" fill="#181e29" stroke="#2f3a4d" stroke-width="1.5"/>'
-        f'<rect x="38" y="258" width="172" height="72" rx="2" fill="#121720" stroke="#242e40" stroke-width="0.8"/>'
-        f"{holes}"
-        # 4 brushed-brass corner mounting bolts
-        f'<circle cx="40" cy="260" r="1.8" fill="{pal["cab_trim"]}"/>'
-        f'<circle cx="208" cy="260" r="1.8" fill="{pal["cab_trim"]}"/>'
-        f'<circle cx="40" cy="328" r="1.8" fill="{pal["cab_trim"]}"/>'
-        f'<circle cx="208" cy="328" r="1.8" fill="{pal["cab_trim"]}"/>'
-
-        # --- TOP ROW: SUPPRESSED TACTICAL CARBINE RIFLE (x=46..202, y=264..294) ---
-        f"<g>"
-        # Brass peg hooks
-        f'<rect x="76" y="282" width="2.5" height="5" rx="1" fill="{pal["cab_trim"]}"/>'
-        f'<rect x="148" y="282" width="2.5" height="5" rx="1" fill="{pal["cab_trim"]}"/>'
-        # Collapsible stock (left)
-        f'<path d="M46,271 L62,271 L64,279 L56,281 L46,286 Z" fill="#2c3545" stroke="#475569" stroke-width="0.7"/>'
-        f'<rect x="62" y="273" width="16" height="4.5" fill="#1e2633"/>'
-        # Upper & lower receiver (gunmetal + FDE bronze rail accent)
-        f'<rect x="76" y="271" width="44" height="10" rx="1.2" fill="#334155" stroke="#475569" stroke-width="0.7"/>'
-        f'<rect x="78" y="272" width="40" height="2.2" fill="#8b6b43"/>'
-        # Holographic red-dot optic mounted on top rail
-        f'<rect x="90" y="264" width="15" height="7" rx="1.2" fill="#1f2937" stroke="#64748b" stroke-width="0.7"/>'
-        f'<rect x="93" y="265.5" width="9" height="3.5" rx="0.6" fill="#0b0f17"/>'
-        f'<circle cx="97.5" cy="267.2" r="1" fill="#ef4444"/>'
-        # Angled pistol grip & curved tactical magazine
-        f'<polygon points="82,281 89,281 85,293 79,292" fill="#1f2937" stroke="#475569" stroke-width="0.6"/>'
-        f'<path d="M103,281 L111,281 L115,294 L107,295 Z" fill="#2b3547" stroke="#475569" stroke-width="0.6"/>'
-        # M-LOK vented handguard (bronze/FDE tactical finish)
-        f'<rect x="120" y="271.5" width="44" height="7.5" rx="1" fill="#7c5d3b" stroke="#a07b50" stroke-width="0.7"/>'
-        f'<line x1="125" y1="275.2" x2="159" y2="275.2" stroke="#2c2219" stroke-width="1.4" stroke-dasharray="4 3"/>'
-        # Vertical foregrip
-        f'<rect x="136" y="279" width="4.5" height="9" rx="1" fill="#1f2937"/>'
-        # Barrel & sleek cylindrical suppressor (right)
-        f'<rect x="164" y="274" width="9" height="2.8" fill="#64748b"/>'
-        f'<rect x="172" y="272.2" width="28" height="6" rx="1.8" fill="#263042" stroke="#64748b" stroke-width="0.7"/>'
-        f'<line x1="196" y1="272.5" x2="196" y2="278" stroke="#94a3b8" stroke-width="0.8"/>'
-        f"</g>"
-
-        # --- BOTTOM-LEFT: SUPPRESSED TACTICAL SIDEARM (x=48..106, y=300..324) ---
-        f"<g>"
-        f'<rect x="64" y="313" width="2" height="4" rx="0.8" fill="{pal["cab_trim"]}"/>'
-        # Pistol slide & polymer frame
-        f'<rect x="48" y="302" width="32" height="6.5" rx="1" fill="#3b475c" stroke="#64748b" stroke-width="0.7"/>'
-        f'<rect x="52" y="308.5" width="26" height="3.5" fill="#1f2937"/>'
-        # Grip angled cleanly down-left
-        f'<polygon points="50,308.5 59,308.5 55,323 47,322" fill="#263042" stroke="#475569" stroke-width="0.6"/>'
-        # Trigger guard
-        f'<path d="M58,312 L66,312 L66,316 L58,316" fill="none" stroke="#475569" stroke-width="0.9"/>'
-        # Cylindrical pistol suppressor
-        f'<rect x="80" y="303" width="22" height="4.8" rx="1.2" fill="#1e293b" stroke="#64748b" stroke-width="0.7"/>'
-        f"</g>"
-
-        # --- BOTTOM-CENTER: TACTICAL COMBAT KNIFE (x=114..152, y=301..324) ---
-        f"<g>"
-        f'<rect x="131" y="314" width="2" height="4" rx="0.8" fill="{pal["cab_trim"]}"/>'
-        # Wrapped tactical handle & crossguard
-        f'<rect x="114" y="307" width="13" height="4.6" rx="1.2" fill="#7c5d3b" stroke="#a07b50" stroke-width="0.6"/>'
-        f'<rect x="126.5" y="304.5" width="2.5" height="9.5" rx="0.8" fill="#475569"/>'
-        # Tanto-style steel blade with glint
-        f'<polygon points="129,306.5 147,306.5 153,310.5 129,311.5" fill="#94a3b8" stroke="#cbd5e1" stroke-width="0.6"/>'
-        f'<line x1="131" y1="308" x2="146" y2="308" stroke="#e2e8f0" stroke-width="0.7" opacity="0.7"/>'
-        f"</g>"
-
-        # --- BOTTOM-RIGHT: TACTICAL OPTICS / NVG & SPARE MAGAZINES (x=162..204, y=300..325) ---
-        f"<g>"
-        # Dual-tube NVG / tactical binoculars with subtle emerald lens glint
-        f'<rect x="163" y="302" width="20" height="10" rx="2.5" fill="#263042" stroke="#475569" stroke-width="0.8"/>'
-        f'<circle cx="168.5" cy="307" r="3.2" fill="#0b0f17" stroke="#64748b" stroke-width="0.8"/>'
-        f'<circle cx="168.5" cy="307" r="1.8" fill="#10b981" opacity="0.75"/>'
-        f'<circle cx="177.5" cy="307" r="3.2" fill="#0b0f17" stroke="#64748b" stroke-width="0.8"/>'
-        f'<circle cx="177.5" cy="307" r="1.8" fill="#10b981" opacity="0.75"/>'
-        # Twin stacked tactical magazines
-        f'<rect x="190" y="301" width="5.5" height="16" rx="1" fill="#2b3547" stroke="#475569" stroke-width="0.6"/>'
-        f'<rect x="198" y="301" width="5.5" height="16" rx="1" fill="#2b3547" stroke="#475569" stroke-width="0.6"/>'
-        f'<rect x="190" y="315" width="5.5" height="2" fill="{pal["cab_trim"]}"/>'
-        f'<rect x="198" y="315" width="5.5" height="2" fill="{pal["cab_trim"]}"/>'
-        # Metallic dog-tag hanging neatly below optics
-        f'<line x1="173" y1="312" x2="173" y2="318" stroke="#94a3b8" stroke-width="0.7"/>'
-        f'<rect x="169" y="318" width="8" height="5" rx="1.5" fill="#cbd5e1" stroke="#64748b" stroke-width="0.5"/>'
-        f"</g>"
-        f"</g>"
-
-        # === FLOOR LEFT: ARMORED TACTICAL PELICASE / GEAR TRUNK (x=36..140, y=358..401) ===
-        f"<g>"
-        f'<ellipse cx="88" cy="402" rx="54" ry="5.5" fill="#000000" opacity="0.34"/>'
-        # Carry handle on top of case
-        f'<path d="M74,358 L74,353 L102,353 L102,358" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round"/>'
-        # Armored ribbed matte-obsidian hard case body
-        f'<rect x="36" y="358" width="104" height="43" rx="4" fill="#1b212e" stroke="#334155" stroke-width="1.5"/>'
-        # Lid seam line
-        f'<line x1="37" y1="369" x2="139" y2="369" stroke="#0b0f17" stroke-width="1.6"/>'
-        # Protective vertical polymer ribs
-        + "".join(
-            f'<rect x="{rx}" y="372" width="4" height="25" rx="1" fill="#252e40"/>'
-            for rx in (44, 54, 86, 118, 128)
-        )
-        # Dual brushed-brass locking latches
-        + f'<rect x="64" y="365" width="9" height="11" rx="1.5" fill="{pal["cab_trim"]}" stroke="#785c1b" stroke-width="0.8"/>'
-        f'<rect x="103" y="365" width="9" height="11" rx="1.5" fill="{pal["cab_trim"]}" stroke="#785c1b" stroke-width="0.8"/>'
-        # Subtle glowing cyan biometric security status LED + stenciled spec plate
-        f'<rect x="78" y="378" width="20" height="8" rx="1.5" fill="#0f1520" stroke="#334155" stroke-width="0.7"/>'
-        f'<circle class="led-pulse" cx="83" cy="382" r="1.8" fill="{pal["accent_cyan"]}"/>'
-        f'<rect x="87" y="381" width="8" height="2" rx="0.5" fill="#64748b"/>'
-        # Reinforced corner bumpers
-        f'<rect x="35" y="357" width="8" height="8" rx="2" fill="#0f1520"/>'
-        f'<rect x="133" y="357" width="8" height="8" rx="2" fill="#0f1520"/>'
-        f'<rect x="35" y="394" width="8" height="8" rx="2" fill="#0f1520"/>'
-        f'<rect x="133" y="394" width="8" height="8" rx="2" fill="#0f1520"/>'
-        f"</g>"
-
-        # === FLOOR RIGHT: SMOKED-GLASS & BRASS EDISON FILAMENT LANTERN (x=154..206, y=344..401) ===
-        f"<g>"
-        f'<defs><radialGradient id="lantern-grad-{pal["card_bg"].lstrip("#")}">'
-        f'<stop offset="0%" stop-color="#fbbf24" stop-opacity="0.34"/>'
-        f'<stop offset="55%" stop-color="#f59e0b" stop-opacity="0.12"/>'
+        f"<defs>"
+        f'<radialGradient id="akari-glow-{gid}">'
+        f'<stop offset="0%" stop-color="#fde68a" stop-opacity="0.38"/>'
+        f'<stop offset="55%" stop-color="#fbbf24" stop-opacity="0.13"/>'
         f'<stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>'
-        f"</radialGradient></defs>"
-        f'<ellipse cx="180" cy="402" rx="24" ry="4.5" fill="#000000" opacity="0.3"/>'
-        # Soft feathered warm ambient amber halo around lantern
-        f'<ellipse class="lantern-halo" cx="180" cy="376" rx="34" ry="28" fill="url(#lantern-grad-{pal["card_bg"].lstrip("#")})"/>'
-        # Brass top ring & lantern cap
-        f'<circle cx="180" cy="346" r="4.5" fill="none" stroke="{pal["cab_trim"]}" stroke-width="1.8"/>'
-        f'<rect x="166" y="350" width="28" height="6" rx="2" fill="{pal["cab_trim"]}" stroke="#785c1b" stroke-width="0.8"/>'
-        # Smoked glass cylinder with vertical brass protective cage bars
-        f'<rect x="164" y="356" width="32" height="36" rx="3" fill="#1e2430" fill-opacity="0.78" stroke="{pal["cab_trim"]}" stroke-width="1.3"/>'
-        # Glowing vintage Edison tungsten bulb & glowing filament inside!
-        f'<ellipse cx="180" cy="374" rx="9" ry="12" fill="#f59e0b" opacity="0.28"/>'
-        f'<ellipse cx="180" cy="375" rx="6" ry="9" fill="#fef08a" fill-opacity="0.24" stroke="#fde047" stroke-opacity="0.65" stroke-width="0.8"/>'
-        f'<path class="filament-glow" d="M178,382 L178,372 Q180,368 182,372 L182,382" fill="none" stroke="#fde047" stroke-width="1.6" stroke-linecap="round"/>'
-        # Brass cage bars & glass reflection
-        f'<line x1="173" y1="356" x2="173" y2="392" stroke="{pal["cab_trim"]}" stroke-opacity="0.65" stroke-width="1.1"/>'
-        f'<line x1="187" y1="356" x2="187" y2="392" stroke="{pal["cab_trim"]}" stroke-opacity="0.65" stroke-width="1.1"/>'
-        f'<line x1="168" y1="360" x2="168" y2="386" stroke="#ffffff" stroke-opacity="0.24" stroke-width="1.5" stroke-linecap="round"/>'
-        # Weighted walnut & brass lantern base
-        f'<rect x="161" y="392" width="38" height="8" rx="2.5" fill="{pal["cab_wood"]}" stroke="{pal["cab_trim"]}" stroke-width="1"/>'
+        f"</radialGradient>"
+        f'<radialGradient id="candle-glow-{gid}">'
+        f'<stop offset="0%" stop-color="#fde047" stop-opacity="0.42"/>'
+        f'<stop offset="60%" stop-color="#f59e0b" stop-opacity="0.12"/>'
+        f'<stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>'
+        f"</radialGradient>"
+        f"</defs>"
+
+        # Floor shadow beneath credenza
+        f'<ellipse cx="122" cy="402" rx="90" ry="6" fill="#000000" opacity="0.30"/>'
+
+        # === MID-CENTURY FLUTED WALNUT CREDENZA (x=36..208, y=330..400) ===
+        f"<g>"
+        # Tapered angled walnut legs with brushed-brass tips
+        f'<polygon points="48,384 55,384 49,400 44,400" fill="{pal["cab_wood"]}"/>'
+        f'<polygon points="45,395 50.8,395 49,400 44,400" fill="{pal["cab_trim"]}"/>'
+        f'<polygon points="189,384 196,384 200,400 195,400" fill="{pal["cab_wood"]}"/>'
+        f'<polygon points="193.2,395 199,395 200,400 195,400" fill="{pal["cab_trim"]}"/>'
+        # Main credenza cabinet body
+        f'<rect x="36" y="330" width="172" height="55" rx="4" fill="{pal["cab_wood"]}" stroke="{pal["cab_wood_hi"]}" stroke-width="1.6"/>'
+        # Top chamfered walnut slab
+        f'<rect x="34" y="328" width="176" height="6" rx="2" fill="{pal["desk_top"]}" stroke="{pal["cab_wood_hi"]}" stroke-width="0.8"/>'
+        # Left & right fluted-wood recessed cabinet doors
+        f'<rect x="42" y="338" width="77" height="41" rx="2" fill="{pal["desk_edge"]}" stroke="{pal["cab_wood_hi"]}" stroke-width="0.9"/>'
+        f'<rect x="125" y="338" width="77" height="41" rx="2" fill="{pal["desk_edge"]}" stroke="{pal["cab_wood_hi"]}" stroke-width="0.9"/>'
+        # Subtle vertical fluted wood slats on cabinet doors
+        + "".join(
+            f'<line x1="{fx}" y1="340" x2="{fx}" y2="377" stroke="{pal["cab_wood"]}" stroke-width="1.6"/>'
+            for fx in list(range(48, 114, 7)) + list(range(131, 197, 7))
+        )
+        # Minimalist brushed-brass circular door knobs
+        + f'<circle cx="111" cy="358.5" r="2.6" fill="{pal["cab_trim"]}" stroke="#785c1b" stroke-width="0.6"/>'
+        f'<circle cx="133" cy="358.5" r="2.6" fill="{pal["cab_trim"]}" stroke="#785c1b" stroke-width="0.6"/>'
+        f"</g>"
+
+        # === LEFT ON CREDENZA: NOGUCHI AKARI-STYLE RIBBED PAPER TABLE LAMP (x=46..98, y=274..328) ===
+        f"<g>"
+        # Soft warm ambient lantern halo
+        f'<ellipse class="lantern-halo" cx="72" cy="296" rx="38" ry="32" fill="url(#akari-glow-{gid})"/>'
+        # Slim matte-charcoal tripod legs & stone pedestal
+        f'<line x1="62" y1="327" x2="66" y2="316" stroke="#334155" stroke-width="2" stroke-linecap="round"/>'
+        f'<line x1="82" y1="327" x2="78" y2="316" stroke="#334155" stroke-width="2" stroke-linecap="round"/>'
+        f'<line x1="72" y1="327" x2="72" y2="317" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>'
+        # Sculpted ribbed washi-paper dome shade
+        f'<ellipse cx="72" cy="298" rx="21" ry="20" fill="#fef3c7" stroke="#e5c88c" stroke-width="1.1"/>'
+        f'<ellipse cx="72" cy="298" rx="16" ry="15.5" fill="#fef9c3" opacity="0.65"/>'
+        # Delicate horizontal bamboo ribbing lines across the Akari shade
+        f'<path d="M53,290 Q72,293 91,290 M51.5,298 Q72,301 92.5,298 M53.5,306 Q72,309 90.5,306" fill="none" stroke="#d4b073" stroke-opacity="0.7" stroke-width="1"/>'
+        # Minimalist dark wooden finial cap & collar
+        f'<rect x="65" y="276" width="14" height="3.5" rx="1.5" fill="#334155"/>'
+        f'<rect x="66" y="316" width="12" height="3" rx="1.2" fill="#334155"/>'
+        f"</g>"
+
+        # === CENTER ON CREDENZA: SCULPTURAL CERAMIC VASE & EUCALYPTUS STEMS (x=108..146, y=262..328) ===
+        f"<g>"
+        # Gently swaying botanical eucalyptus stems rising from the vase
+        f'<g class="botanical-sway">'
+        f'<path d="M126,294 Q120,276 113,264" fill="none" stroke="#4d7c5d" stroke-width="1.5" stroke-linecap="round"/>'
+        f'<path d="M128,294 Q133,276 141,265" fill="none" stroke="#3f6a4e" stroke-width="1.5" stroke-linecap="round"/>'
+        f'<path d="M127,294 Q127,274 128,260" fill="none" stroke="#5b8e6d" stroke-width="1.4" stroke-linecap="round"/>'
+        # Soft sage-green eucalyptus leaves
+        f'<ellipse cx="116" cy="272" rx="4.2" ry="2.4" transform="rotate(-35 116 272)" fill="#6b9e7a"/>'
+        f'<ellipse cx="122" cy="280" rx="4" ry="2.3" transform="rotate(28 122 280)" fill="#528263"/>'
+        f'<ellipse cx="112" cy="264" rx="3.5" ry="2.2" transform="rotate(-20 112 264)" fill="#84b592"/>'
+        f'<ellipse cx="129" cy="262" rx="3.8" ry="2.3" transform="rotate(12 129 262)" fill="#84b592"/>'
+        f'<ellipse cx="126" cy="271" rx="4.2" ry="2.4" transform="rotate(-25 126 271)" fill="#6b9e7a"/>'
+        f'<ellipse cx="137" cy="272" rx="4.2" ry="2.4" transform="rotate(32 137 272)" fill="#528263"/>'
+        f'<ellipse cx="141" cy="265" rx="3.6" ry="2.2" transform="rotate(22 141 265)" fill="#84b592"/>'
+        f'<ellipse cx="133" cy="281" rx="3.8" ry="2.2" transform="rotate(-28 133 281)" fill="#6b9e7a"/>'
+        f"</g>"
+        # Matte-terracotta sculptural amphora/donut ceramic vase
+        f'<path d="M121,294 L133,294 L132,301 C138,304 140,317 136,328 L118,328 C114,317 116,304 122,301 Z" fill="#c87a58" stroke="#9e593c" stroke-width="1.1"/>'
+        f'<path d="M121,306 C119,313 119,320 121,326" fill="none" stroke="#e2a082" stroke-opacity="0.65" stroke-width="2" stroke-linecap="round"/>'
+        f'<rect x="120" y="292.5" width="14" height="3" rx="1.4" fill="#d98d6b"/>'
+        f"</g>"
+
+        # === RIGHT ON CREDENZA: STACKED LINEN ART BOOKS & AMBER APOTHECARY CANDLE (x=152..202, y=288..328) ===
+        f"<g>"
+        # Bottom hardcover coffee-table book (warm slate-navy linen)
+        f'<rect x="152" y="320" width="48" height="8" rx="1.5" fill="#2c3e50" stroke="#1e293b" stroke-width="0.8"/>'
+        f'<rect x="154" y="322" width="44" height="4" fill="#e2d9c8" opacity="0.85"/>'
+        f'<rect x="152" y="320" width="6" height="8" rx="1" fill="#1e2d3b"/>'
+        # Middle hardcover book (warm sand-ivory linen with gold title bar)
+        f'<rect x="155" y="313" width="42" height="7" rx="1.5" fill="#e5dccb" stroke="#bfb29a" stroke-width="0.8"/>'
+        f'<rect x="166" y="315.5" width="18" height="2" rx="0.5" fill="{pal["cab_trim"]}"/>'
+        # Scented amber-glass apothecary candle resting on top of the books!
+        f'<ellipse class="lantern-halo" cx="176" cy="292" rx="18" ry="15" fill="url(#candle-glow-{gid})"/>'
+        # Candle jar & cream label
+        f'<rect x="168" y="298" width="16" height="15" rx="2" fill="#78350f" stroke="#b45309" stroke-width="0.9"/>'
+        f'<rect x="170" y="302" width="12" height="8" rx="0.8" fill="#f5ebd6"/>'
+        f'<line x1="172" y1="305" x2="180" y2="305" stroke="#5c4033" stroke-width="1"/>'
+        f'<line x1="173.5" y1="307.5" x2="178.5" y2="307.5" stroke="#9d7b60" stroke-width="0.8"/>'
+        # Flickering candle wick & warm teardrop flame
+        f'<line x1="176" y1="298" x2="176" y2="295" stroke="#1e293b" stroke-width="1"/>'
+        f'<g class="candle-flicker">'
+        f'<path d="M176,287 C179,291 179.2,295 176,296 C172.8,295 173,291 176,287 Z" fill="#f59e0b"/>'
+        f'<path d="M176,290 C177.6,292.4 177.6,294.8 176,295.4 C174.4,294.8 174.4,292.4 176,290 Z" fill="#fef08a"/>'
+        f"</g>"
         f"</g>"
         f"</g>"
     )
@@ -1380,12 +1335,13 @@ def build_pixel_room_svg(
     .bonsai-sway {{ transform-origin: 812px 210px; animation: bonsaiSway 6.2s ease-in-out infinite; }}
     @keyframes bonsaiSway {{ 0%,100% {{ transform: rotate(0deg); }} 50% {{ transform: rotate(1.6deg); }} }}
 
-    /* Tactical hard case status LED and Edison filament floor lantern glow */
-    .led-pulse {{ animation: ledPulse 2.8s ease-in-out infinite; }}
-    @keyframes ledPulse {{ 0%,100% {{ opacity: 1; }} 50% {{ opacity: 0.35; }} }}
-    .filament-glow {{ animation: filGlow 3.6s ease-in-out infinite; }}
-    .lantern-halo {{ animation: filGlow 3.6s ease-in-out infinite; }}
-    @keyframes filGlow {{ 0%,100% {{ opacity: 1; }} 50% {{ opacity: 0.68; }} }}
+    /* Aesthetic credenza lamp halo, gentle botanical sway, and apothecary candle flicker */
+    .lantern-halo {{ animation: warmGlow 4.2s ease-in-out infinite; }}
+    @keyframes warmGlow {{ 0%,100% {{ opacity: 1; }} 50% {{ opacity: 0.72; }} }}
+    .botanical-sway {{ transform-origin: 127px 294px; animation: botSway 5.8s ease-in-out infinite; }}
+    @keyframes botSway {{ 0%,100% {{ transform: rotate(0deg); }} 50% {{ transform: rotate(2.2deg); }} }}
+    .candle-flicker {{ transform-origin: 176px 296px; animation: cFlicker 2.1s ease-in-out infinite; }}
+    @keyframes cFlicker {{ 0%,100% {{ transform: scale(1, 1) rotate(0deg); }} 35% {{ transform: scale(0.95, 1.07) rotate(-3deg); }} 70% {{ transform: scale(1.04, 0.96) rotate(2.5deg); }} }}
 
     /* Owl animations (daytime sleeping vs nighttime active) */
     .owl-breathe {{ transform-origin: 744px 376px; animation: owlBr 4.2s ease-in-out infinite; }}
@@ -1587,8 +1543,8 @@ def build_pixel_room_svg(
     <!-- Floating Walnut Shelf: Audiophile Spinning Vinyl Turntable + Sculpted Bonsai Tree -->
     {render_turntable_bonsai_shelf(pal)}
 
-    <!-- Wall-Mounted Tactical Gear Pegboard, Armored Case, and Edison Filament Floor Lantern -->
-    {render_tactical_wall_and_floor(pal)}
+    <!-- Mid-Century Fluted Walnut Credenza with Akari Lamp, Ceramic Vase, Books, and Candle -->
+    {render_aesthetic_credenza(pal)}
 
     <!-- Studio Owl perched on the wooden window sill (sleeps by day, awake by night) -->
     {render_windowsill_owl(weather["is_day"])}
