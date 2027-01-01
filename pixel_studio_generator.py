@@ -526,15 +526,16 @@ def render_weather_window(weather: dict[str, Any], clip_id: str) -> str:
         bands = ["#2f88e0", "#56a8f2", "#83c6fa", "#b7e0fd"]
 
     parts: list[str] = [f'<g clip-path="url(#{clip_id})">']
-    # Tall architectural window glass interior: x=36..58 (w=22), y=12..54 (h=42)
+    # Full-size architectural window glass interior: x=9..55 (w=46), y=12..54 (h=42)
     for (by, bh), col in zip([(12, 11), (23, 11), (34, 10), (44, 10)], bands):
-        parts.append(f'<rect x="36" y="{by}" width="22" height="{bh}" fill="{col}"/>')
+        parts.append(f'<rect x="9" y="{by}" width="46" height="{bh}" fill="{col}"/>')
 
     if not is_day:
         if kind not in ("storm", "rain"):
             stars = [
-                (39, 15, "0s"), (45, 18, "-0.7s"), (54, 14, "-1.4s"),
-                (41, 25, "-1.1s"), (52, 23, "-1.8s"), (48, 28, "-0.5s"),
+                (16, 15, "0s"), (25, 18, "-0.7s"), (37, 14, "-1.4s"),
+                (48, 17, "-0.3s"), (43, 25, "-1.8s"), (20, 27, "-1.1s"),
+                (31, 22, "-2.0s"), (50, 29, "-0.5s"),
             ]
             for sx, sy, delay in stars:
                 parts.append(
@@ -542,57 +543,63 @@ def render_weather_window(weather: dict[str, Any], clip_id: str) -> str:
                     f'x="{sx}" y="{sy}" width="1" height="1" fill="#fef9c3"/>'
                 )
         if kind != "storm":
-            parts.append('<rect x="49" y="16" width="5" height="5" fill="#fef3c7"/>')
-            parts.append('<rect x="50" y="15" width="3" height="7" fill="#fef3c7"/>')
-            parts.append('<rect x="48" y="17" width="7" height="3" fill="#fef3c7"/>')
-            parts.append(f'<rect x="51" y="16" width="3" height="4" fill="{bands[0]}"/>')
-            parts.append(f'<rect x="52" y="15" width="3" height="3" fill="{bands[0]}"/>')
+            parts.append('<rect x="43" y="16" width="5" height="5" fill="#fef3c7"/>')
+            parts.append('<rect x="44" y="15" width="3" height="7" fill="#fef3c7"/>')
+            parts.append('<rect x="42" y="17" width="7" height="3" fill="#fef3c7"/>')
+            parts.append(f'<rect x="45" y="16" width="3" height="4" fill="{bands[0]}"/>')
+            parts.append(f'<rect x="46" y="15" width="3" height="3" fill="{bands[0]}"/>')
     elif kind in ("clear", "partly"):
-        sun_y = 25 if is_golden else 16
-        parts.append(f'<rect x="48" y="{sun_y - 1}" width="8" height="8" fill="#fef08a" opacity="0.35"/>')
-        parts.append(f'<rect x="49" y="{sun_y}" width="6" height="6" fill="#fde047"/>')
-        parts.append(f'<rect x="50" y="{sun_y + 1}" width="4" height="4" fill="#fef9c3"/>')
+        sun_y = 26 if is_golden else 16
+        parts.append(f'<rect x="41" y="{sun_y - 1}" width="8" height="8" fill="#fef08a" opacity="0.35"/>')
+        parts.append(f'<rect x="42" y="{sun_y}" width="6" height="6" fill="#fde047"/>')
+        parts.append(f'<rect x="43" y="{sun_y + 1}" width="4" height="4" fill="#fef9c3"/>')
 
     cloud_color = "#cfd8e3" if kind in ("rain", "storm") else ("#94a3b8" if not is_day else "#ffffff")
     cloud_shade = "#9fb0c4" if kind in ("rain", "storm") else ("#64748b" if not is_day else "#dceaf7")
     if kind == "clear":
-        cloud_specs = [(24, 22, "-4s")]
+        cloud_specs = [(23, 24, "-4s")]
     elif kind == "partly":
-        cloud_specs = [(20, 19, "0s"), (29, 28, "-11s")]
+        cloud_specs = [(19, 20, "0s"), (29, 31, "-11s")]
     else:
-        cloud_specs = [(18, 17, "0s"), (25, 25, "-7s"), (32, 32, "-15s")]
+        cloud_specs = [(17, 18, "0s"), (25, 27, "-7s"), (32, 35, "-15s")]
 
     for cy, dur, delay in cloud_specs:
         parts.append(
             f'<g class="cloud" style="animation-duration:{dur}s;animation-delay:{delay}">'
-            f'<rect x="34" y="{cy + 2}" width="11" height="3" fill="{cloud_shade}"/>'
-            f'<rect x="35" y="{cy + 1}" width="9" height="3" fill="{cloud_color}"/>'
-            f'<rect x="37" y="{cy - 1}" width="5" height="2" fill="{cloud_color}"/>'
+            f'<rect x="10" y="{cy + 2}" width="14" height="3" fill="{cloud_shade}"/>'
+            f'<rect x="11" y="{cy + 1}" width="12" height="3" fill="{cloud_color}"/>'
+            f'<rect x="13" y="{cy - 1}" width="6" height="2" fill="{cloud_color}"/>'
+            f'<rect x="18" y="{cy}" width="3" height="2" fill="{cloud_color}"/>'
             f"</g>"
         )
 
-    # Coimbatore Western Ghats hills & skyline silhouette (x=36..58, y=44..54)
+    # Coimbatore Western Ghats hills & skyline silhouette (y=44..54)
     hill_back = "#222e46" if not is_day else ("#58738f" if kind in ("rain", "storm") else "#6a91b8")
     hill_front = "#161f31" if not is_day else ("#3c5066" if kind in ("rain", "storm") else "#486888")
     parts.append(
-        f'<rect x="36" y="47" width="11" height="7" fill="{hill_back}"/>'
-        f'<rect x="38" y="45" width="7" height="2" fill="{hill_back}"/>'
-        f'<rect x="46" y="46" width="12" height="8" fill="{hill_back}"/>'
-        f'<rect x="49" y="44" width="7" height="2" fill="{hill_back}"/>'
-        f'<rect x="36" y="51" width="22" height="3" fill="{hill_front}"/>'
-        f'<rect x="39" y="48" width="4" height="3" fill="{hill_front}"/>'
-        f'<rect x="49" y="48" width="5" height="3" fill="{hill_front}"/>'
+        f'<rect x="9" y="47" width="18" height="7" fill="{hill_back}"/>'
+        f'<rect x="13" y="45" width="11" height="2" fill="{hill_back}"/>'
+        f'<rect x="31" y="46" width="24" height="8" fill="{hill_back}"/>'
+        f'<rect x="36" y="44" width="14" height="2" fill="{hill_back}"/>'
+        f'<rect x="9" y="51" width="46" height="3" fill="{hill_front}"/>'
+        f'<rect x="14" y="48" width="5" height="3" fill="{hill_front}"/>'
+        f'<rect x="22" y="49" width="4" height="2" fill="{hill_front}"/>'
+        f'<rect x="41" y="48" width="6" height="3" fill="{hill_front}"/>'
+        f'<rect x="49" y="49" width="5" height="2" fill="{hill_front}"/>'
     )
     if not is_day:
         parts.append(
-            '<rect x="40" y="49" width="1" height="1" fill="#fbbf24"/>'
-            '<rect x="50" y="49" width="1" height="1" fill="#fde047"/>'
-            '<rect x="52" y="49" width="1" height="1" fill="#fbbf24"/>'
+            '<rect x="15" y="49" width="1" height="1" fill="#fbbf24"/>'
+            '<rect x="17" y="49" width="1" height="1" fill="#fbbf24"/>'
+            '<rect x="42" y="49" width="1" height="1" fill="#fde047"/>'
+            '<rect x="45" y="49" width="1" height="1" fill="#fbbf24"/>'
+            '<rect x="51" y="50" width="1" height="1" fill="#fde047"/>'
         )
 
     if kind in ("rain", "storm"):
         for rx, ry, delay in [
-            (38, 10, "0s"), (43, 4, "-0.3s"), (48, 12, "-0.7s"), (53, 6, "-0.2s"), (56, 11, "-0.5s"),
+            (14, 10, "0s"), (20, 4, "-0.3s"), (26, 12, "-0.7s"),
+            (32, 6, "-0.2s"), (39, 11, "-0.5s"), (45, 5, "-0.9s"), (51, 9, "-0.4s"),
         ]:
             parts.append(
                 f'<g class="rain" style="animation-delay:{delay}">'
@@ -600,10 +607,10 @@ def render_weather_window(weather: dict[str, Any], clip_id: str) -> str:
                 f"</g>"
             )
     if kind == "storm":
-        parts.append('<rect class="flash" x="36" y="12" width="22" height="42" fill="#e0f2fe" opacity="0"/>')
+        parts.append('<rect class="flash" x="9" y="12" width="46" height="42" fill="#e0f2fe" opacity="0"/>')
     elif kind == "fog":
-        parts.append('<rect x="36" y="26" width="22" height="4" fill="#e2e8f0" opacity="0.32"/>')
-        parts.append('<rect x="36" y="38" width="22" height="5" fill="#e2e8f0" opacity="0.36"/>')
+        parts.append('<rect x="9" y="26" width="46" height="4" fill="#e2e8f0" opacity="0.32"/>')
+        parts.append('<rect x="9" y="38" width="46" height="5" fill="#e2e8f0" opacity="0.36"/>')
 
     parts.append("</g>")
     return "".join(parts)
@@ -817,8 +824,6 @@ def render_arc_reactor_and_conduits(pal: dict[str, Any]) -> str:
         "M696,124 L696,158",
         # 5. Left to acoustic wall seam & down to desk lamp bus
         "M306,68 L270,68 L270,298 L254,298",
-        # 6. Overhead cornice conduit to far-left human-scale Hall-of-Armor pod canopy!
-        "M270,68 L270,21 L72,21 L72,92",
     ]
 
     conduits_svg: list[str] = []
@@ -838,7 +843,7 @@ def render_arc_reactor_and_conduits(pal: dict[str, Any]) -> str:
     nodes = [
         (336, 124), (388, 68), (404, 68), (388, 21),
         (744, 21), (744, 36), (696, 124), (696, 158),
-        (270, 68), (270, 21), (72, 21), (72, 92), (270, 298),
+        (270, 68), (270, 298),
     ]
     nodes_svg = "".join(
         f'<circle cx="{nx}" cy="{ny}" r="2.6" fill="#0e1726" stroke="#22d3ee" stroke-width="1"/>'
@@ -1012,9 +1017,9 @@ def render_windowsill_owl(is_day: bool) -> str:
         f"</g>"
     )
 
-    # Translate internal perch point (744, 384) cleanly onto shifted window sill (200, 228) at 0.62 scale
+    # Translate internal perch point (744, 384) cleanly onto full-size window sill right side (190, 228) at 0.66 scale
     return (
-        f'<g transform="translate(200, 228) scale(0.62) translate(-744, -384)">'
+        f'<g transform="translate(190, 228) scale(0.66) translate(-744, -384)">'
         f'<ellipse cx="{px}" cy="387" rx="26" ry="4" fill="#000000" opacity="0.24"/>'
         f"{tail}{body}{talons}{head}{zzz}"
         f"</g>"
@@ -1083,170 +1088,124 @@ def render_electronic_hud_display(
     )
 
 
-def render_ironman_capsule(pal: dict[str, Any]) -> str:
+def render_fossil_credenza(pal: dict[str, Any]) -> str:
     """
-    Full human-scale Stark Hall-of-Armor cylindrical glass pod standing on the far-left
-    end of the studio (SVG coords x=14..130, y=92..416 — 324px tall, true ~2.5x desk height!).
-    Houses a richly sculpted, human-proportioned (~242px tall) Iron Man Mark LXXXV armor suit
-    powered directly from the ceiling conduit of the wall Arc Reactor.
+    Curated Mid-Century Fluted Walnut Collector's Credenza beneath the full-size window
+    (SVG coords x=32..214, y=258..404):
+      - Fluted walnut credenza on tapered brass-tipped legs with circular brass pulls
+      - Left: Sculpted spiral Ammonite Fossil specimen mounted on a brass & obsidian museum easel
+      - Center: Glass museum bell-jar cloche displaying a faceted amethyst/quartz mineral crystal
+      - Right: Stacked linen archive books topped with a warm flickering amber-glass apothecary candle
     """
     gid = pal["card_bg"].lstrip("#")
-    clip_pod = f"pod-clip-{gid}"
-    cx = 72
-
     return (
         f"<g>"
         f"<defs>"
-        f'<clipPath id="{clip_pod}"><rect x="26" y="122" width="92" height="270" rx="4"/></clipPath>'
-        f'<linearGradient id="pod-beam-{gid}" x1="0" y1="0" x2="0" y2="1">'
-        f'<stop offset="0%" stop-color="#67e8f9" stop-opacity="0.34"/>'
-        f'<stop offset="45%" stop-color="#22d3ee" stop-opacity="0.08"/>'
-        f'<stop offset="100%" stop-color="#22d3ee" stop-opacity="0.24"/>'
-        f"</linearGradient>"
-        f'<linearGradient id="pod-glass-{gid}" x1="0" y1="0" x2="1" y2="0">'
-        f'<stop offset="0%" stop-color="#bae6fd" stop-opacity="0.24"/>'
-        f'<stop offset="16%" stop-color="#0f172a" stop-opacity="0.36"/>'
-        f'<stop offset="50%" stop-color="#0b1322" stop-opacity="0.22"/>'
-        f'<stop offset="84%" stop-color="#0f172a" stop-opacity="0.36"/>'
-        f'<stop offset="100%" stop-color="#bae6fd" stop-opacity="0.24"/>'
-        f"</linearGradient>"
+        f'<radialGradient id="candle-glow-{gid}">'
+        f'<stop offset="0%" stop-color="#fde047" stop-opacity="0.44"/>'
+        f'<stop offset="55%" stop-color="#f59e0b" stop-opacity="0.14"/>'
+        f'<stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>'
+        f"</radialGradient>"
+        f'<radialGradient id="crystal-glow-{gid}">'
+        f'<stop offset="0%" stop-color="#c4b5fd" stop-opacity="0.34"/>'
+        f'<stop offset="65%" stop-color="#7c3aed" stop-opacity="0.09"/>'
+        f'<stop offset="100%" stop-color="#7c3aed" stop-opacity="0"/>'
+        f"</radialGradient>"
         f"</defs>"
 
-        # Heavy floor drop shadow
-        f'<ellipse cx="{cx}" cy="416" rx="60" ry="7.5" fill="#000000" opacity="0.40"/>'
+        # Floor shadow beneath credenza
+        f'<ellipse cx="122" cy="402" rx="90" ry="6" fill="#000000" opacity="0.30"/>'
 
-        # === STEPPED ILLUMINATED TITANIUM PEDESTAL BASE (y=390..415) ===
-        f'<rect x="14" y="401" width="116" height="14" rx="4.5" fill="#18202e" stroke="#475569" stroke-width="1.4"/>'
-        f'<rect x="20" y="391" width="104" height="12" rx="3.5" fill="#253044" stroke="#64748b" stroke-width="1.2"/>'
-        # Glowing cyan floor illumination disc beneath Iron Man boots
-        f'<ellipse cx="{cx}" cy="392" rx="41" ry="4.5" fill="#22d3ee" opacity="0.48"/>'
-        f'<ellipse cx="{cx}" cy="392" rx="30" ry="2.6" fill="#a5f3fc" opacity="0.8"/>'
-        f'<rect x="52" y="406.5" width="40" height="2.8" rx="1.4" fill="#22d3ee" opacity="0.88"/>'
-
-        # === TALL CYLINDRICAL GLASS CAPSULE INTERIOR (x=26..118, y=122..392) ===
-        f'<g clip-path="url(#{clip_pod})">'
-        # Recessed dark Stark Hall-of-Armor bay backdrop & volumetric cyan spotlight
-        f'<rect x="26" y="122" width="92" height="270" fill="#08101c"/>'
-        f'<rect x="26" y="122" width="92" height="270" fill="url(#pod-beam-{gid})"/>'
-        # Architectural Hall-of-Armor vertical illuminated back ribs & telemetry seams
-        f'<rect x="38" y="126" width="2" height="262" fill="#164e63" opacity="0.55"/>'
-        f'<rect x="104" y="126" width="2" height="262" fill="#164e63" opacity="0.55"/>'
-        + "".join(
-            f'<line x1="26" y1="{ry}" x2="118" y2="{ry}" stroke="#1e293b" stroke-width="0.9"/>'
-            for ry in (166, 214, 262, 310, 354)
-        )
-        +
-        # === FULL HUMAN-PROPORTIONED IRON MAN MARK LXXXV ARMOR SUIT (cx=72, y=144..388, ~244px tall!) ===
+        # === MID-CENTURY FLUTED WALNUT CREDENZA (x=36..208, y=330..400) ===
         f"<g>"
-        # --- ARMORED BOOTS & SHINS (y=314..389) ---
-        # Left & Right crimson lower-leg armor
-        f'<path d="M51,316 L66,316 L64,377 L46,383 L48,365 Z" fill="#b91c1c" stroke="#7f1d1d" stroke-width="1.1"/>'
-        f'<path d="M78,316 L93,316 L96,365 L98,383 L80,377 Z" fill="#b91c1c" stroke="#7f1d1d" stroke-width="1.1"/>'
-        # Metallic red shin highlight bevels
-        f'<path d="M54,326 L61,326 L60,370 L52,372 Z" fill="#dc2626" opacity="0.7"/>'
-        f'<path d="M83,326 L90,326 L92,372 L84,370 Z" fill="#dc2626" opacity="0.7"/>'
-        # Sculpted gold knee guards & titanium knee joints
-        f'<path d="M52,306 L65,306 L64,321 L53,321 Z" fill="#eab308" stroke="#a16207" stroke-width="0.9"/>'
-        f'<path d="M79,306 L92,306 L91,321 L80,321 Z" fill="#eab308" stroke="#a16207" stroke-width="0.9"/>'
-        f'<line x1="54" y1="313" x2="63" y2="313" stroke="#991b1b" stroke-width="1.2"/>'
-        f'<line x1="81" y1="313" x2="90" y2="313" stroke="#991b1b" stroke-width="1.2"/>'
-        # Armored repulsor boots planted solidly on glowing pedestal
-        f'<path d="M44,380 L65,378 L66,389 L42,389 Z" fill="#991b1b" stroke="#450a0a" stroke-width="1"/>'
-        f'<path d="M79,378 L100,380 L102,389 L78,389 Z" fill="#991b1b" stroke="#450a0a" stroke-width="1"/>'
-        f'<rect x="46" y="382" width="14" height="2.4" rx="1" fill="#eab308" opacity="0.85"/>'
-        f'<rect x="84" y="382" width="14" height="2.4" rx="1" fill="#eab308" opacity="0.85"/>'
-
-        # --- ARMORED THIGHS & HIP ASSEMBLY (y=252..308) ---
-        # Iconic muscular metallic-gold thigh plates
-        f'<path d="M49,264 L68,266 L66,307 L51,307 Z" fill="#eab308" stroke="#a16207" stroke-width="1"/>'
-        f'<path d="M76,266 L95,264 L93,307 L78,307 Z" fill="#eab308" stroke="#a16207" stroke-width="1"/>'
-        f'<path d="M53,270 L62,271 L61,302 L54,302 Z" fill="#facc15" opacity="0.6"/>'
-        f'<path d="M82,271 L91,270 L90,302 L83,302 Z" fill="#facc15" opacity="0.6"/>'
-        # Inner titanium mechanical hip joints
-        f'<rect x="65" y="266" width="14" height="14" rx="2" fill="#334155"/>'
-        # Sculpted crimson pelvic / hip armor belt
-        f'<polygon points="49,254 95,254 91,270 77,276 67,276 53,270" fill="#dc2626" stroke="#7f1d1d" stroke-width="1"/>'
-        f'<rect x="62" y="256" width="20" height="6" rx="1.5" fill="#facc15" stroke="#a16207" stroke-width="0.6"/>'
-
-        # --- ARMORED ARMS, BICEPS, FOREARMS & GAUNTLETS (y=200..294) ---
-        # Left arm (gold bicep + crimson armored gauntlet + cyan palm repulsor)
-        f'<path d="M38,208 L49,208 L47,246 L35,244 Z" fill="#eab308" stroke="#a16207" stroke-width="1"/>'
-        f'<path d="M35,244 L47,246 L44,284 L32,282 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="1"/>'
-        f'<rect x="35" y="254" width="9" height="4" rx="1" fill="#facc15" opacity="0.8"/>'
-        f'<path d="M32,282 L44,284 L42,295 L33,294 Z" fill="#991b1b" stroke="#450a0a" stroke-width="0.9"/>'
-        f'<circle cx="38" cy="291" r="2.2" fill="#67e8f9"/>'
-        # Right arm
-        f'<path d="M95,208 L106,208 L109,244 L97,246 Z" fill="#eab308" stroke="#a16207" stroke-width="1"/>'
-        f'<path d="M97,246 L109,244 L112,282 L100,284 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="1"/>'
-        f'<rect x="100" y="254" width="9" height="4" rx="1" fill="#facc15" opacity="0.8"/>'
-        f'<path d="M100,284 L112,282 L111,294 L102,295 Z" fill="#991b1b" stroke="#450a0a" stroke-width="0.9"/>'
-        f'<circle cx="106" cy="291" r="2.2" fill="#67e8f9"/>'
-
-        # --- HEROIC CRIMSON & GOLD SHOULDER PAULDRONS (y=186..214) ---
-        f'<path d="M33,210 C32,193 43,188 54,191 L52,211 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.1"/>'
-        f'<path d="M111,210 C112,193 101,188 90,191 L92,211 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.1"/>'
-        f'<path d="M37,202 Q44,195 51,196" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round"/>'
-        f'<path d="M107,202 Q100,195 93,196" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round"/>'
-
-        # --- SCULPTED CHESTPLATE, SEGMENTED ABS & CHEST ARC REACTOR (y=188..255) ---
-        f'<path d="M48,191 L96,191 L92,255 L52,255 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.1"/>'
-        # Sculpted pectoral armor facets & titanium collar
-        f'<path d="M51,192 L62,202 L82,202 L93,192" fill="none" stroke="#facc15" stroke-width="2.2" stroke-linejoin="round"/>'
-        f'<path d="M53,214 L63,221 L81,221 L91,214" fill="none" stroke="#991b1b" stroke-width="1.6"/>'
-        # Segmented gold-trimmed abdominal armor plates
-        f'<path d="M58,229 L86,229 M58,237 L86,237 M59,245 L85,245" stroke="#7f1d1d" stroke-width="1.8"/>'
-        f'<rect x="64" y="230" width="16" height="5" rx="1" fill="#eab308" opacity="0.35"/>'
-        f'<rect x="65" y="238" width="14" height="5" rx="1" fill="#eab308" opacity="0.35"/>'
-        # Iconic Glowing Chest Arc Reactor (pulses in firefly sync with the wall Arc Reactor!)
-        f'<circle cx="{cx}" cy="212" r="8.2" fill="#0e4f63" stroke="#facc15" stroke-width="1.3"/>'
-        f'<circle class="arc-core-pulse" cx="{cx}" cy="212" r="6.6" fill="#22d3ee"/>'
-        f'<circle class="arc-spark" cx="{cx}" cy="212" r="3.8" fill="#ffffff"/>'
-
-        # Armored titanium neck & trap collar
-        f'<path d="M62,182 L82,182 L85,192 L59,192 Z" fill="#334155" stroke="#1e293b" stroke-width="0.9"/>'
-        f'<line x1="65" y1="186" x2="79" y2="186" stroke="#64748b" stroke-width="1.2"/>'
-
-        # --- ICONIC IRON MAN HELMET (y=146..184) ---
-        f'<ellipse cx="{cx}" cy="166" rx="14.5" ry="17.5" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.1"/>'
-        # Helmet crown highlight
-        f'<path d="M65,152 Q72,149 79,152" fill="none" stroke="#f87171" stroke-opacity="0.55" stroke-width="1.8" stroke-linecap="round"/>'
-        # Iconic sculpted metallic-gold faceplate with forehead notch & angled jaw
-        f'<path d="M61.5,156 L67.5,156 L69,160.5 L75,160.5 L76.5,156 L82.5,156 L84,170 L79,181 L65,181 L60,170 Z" fill="#facc15" stroke="#a16207" stroke-width="0.9" stroke-linejoin="round"/>'
-        # Subtle gold cheek contour lines & chin vent seam
-        f'<line x1="64.5" y1="175.5" x2="79.5" y2="175.5" stroke="#991b1b" stroke-width="1.3"/>'
-        f'<line x1="67" y1="178.5" x2="77" y2="178.5" stroke="#a16207" stroke-width="0.9"/>'
-        # Luminous glowing ice-cyan Iron Man slit eyes!
-        f'<polygon class="arc-core-pulse" points="62.2,165.2 69.8,166.6 69,169 62.6,168" fill="#e0f2fe"/>'
-        f'<polygon class="arc-core-pulse" points="81.8,165.2 74.2,166.6 75,169 81.4,168" fill="#e0f2fe"/>'
+        # Tapered angled walnut legs with brushed-brass ferrules
+        f'<polygon points="48,384 55,384 49,400 44,400" fill="{pal["cab_wood"]}"/>'
+        f'<polygon points="45,395 50.8,395 49,400 44,400" fill="{pal["cab_trim"]}"/>'
+        f'<polygon points="189,384 196,384 200,400 195,400" fill="{pal["cab_wood"]}"/>'
+        f'<polygon points="193.2,395 199,395 200,400 195,400" fill="{pal["cab_trim"]}"/>'
+        # Main walnut cabinet body & chamfered top slab
+        f'<rect x="36" y="330" width="172" height="55" rx="4" fill="{pal["cab_wood"]}" stroke="{pal["cab_wood_hi"]}" stroke-width="1.6"/>'
+        f'<rect x="34" y="328" width="176" height="6" rx="2" fill="{pal["desk_top"]}" stroke="{pal["cab_wood_hi"]}" stroke-width="0.8"/>'
+        # Fluted cabinet doors
+        f'<rect x="42" y="338" width="77" height="41" rx="2" fill="{pal["desk_edge"]}" stroke="{pal["cab_wood_hi"]}" stroke-width="0.9"/>'
+        f'<rect x="125" y="338" width="77" height="41" rx="2" fill="{pal["desk_edge"]}" stroke="{pal["cab_wood_hi"]}" stroke-width="0.9"/>'
+        + "".join(
+            f'<line x1="{fx}" y1="340" x2="{fx}" y2="377" stroke="{pal["cab_wood"]}" stroke-width="1.6"/>'
+            for fx in list(range(48, 114, 7)) + list(range(131, 197, 7))
+        )
+        + f'<circle cx="111" cy="358.5" r="2.6" fill="{pal["cab_trim"]}" stroke="#785c1b" stroke-width="0.6"/>'
+        f'<circle cx="133" cy="358.5" r="2.6" fill="{pal["cab_trim"]}" stroke="#785c1b" stroke-width="0.6"/>'
         f"</g>"
 
-        # Animated Jarvis Holographic Diagnostic Scan Ring sweeping smoothly up & down the full pod!
-        f'<g class="pod-scan">'
-        f'<rect x="26" y="122" width="92" height="2.2" fill="#67e8f9" opacity="0.88"/>'
-        f'<rect x="26" y="124" width="92" height="10" fill="#22d3ee" opacity="0.14"/>'
+        # === LEFT ON CREDENZA: SPIRAL AMMONITE FOSSIL ON MUSEUM BRASS STAND (x=44..102, y=268..328) ===
+        f"<g>"
+        # Matte obsidian museum plinth + brushed-brass vertical specimen rod & cradle
+        f'<rect x="54" y="321" width="38" height="7" rx="1.8" fill="#18202e" stroke="#475569" stroke-width="0.9"/>'
+        f'<rect x="61" y="323.5" width="24" height="2" rx="0.8" fill="{pal["cab_trim"]}" opacity="0.85"/>'
+        f'<line x1="73" y1="321" x2="73" y2="309" stroke="{pal["cab_trim"]}" stroke-width="2.4" stroke-linecap="round"/>'
+        f'<path d="M62,306 Q73,314 84,306" fill="none" stroke="{pal["cab_trim"]}" stroke-width="1.8" stroke-linecap="round"/>'
+        # Sculpted petrified Spiral Ammonite Fossil shell (cx=73, cy=291, r=20)
+        f'<g transform="translate(73, 291)">'
+        # Limestone outer fossil matrix contour
+        f'<circle cx="0" cy="0" r="19.5" fill="#bfa37a" stroke="#6e573b" stroke-width="1.4"/>'
+        f'<circle cx="-1" cy="0.5" r="16.8" fill="#d9c39e"/>'
+        # Subtle ribbed radial fossil chambers around the outer whorl
+        + "".join(
+            f'<line x1="{math.cos(math.radians(a)) * 8.5:.1f}" y1="{math.sin(math.radians(a)) * 8.5:.1f}" '
+            f'x2="{math.cos(math.radians(a)) * 18.2:.1f}" y2="{math.sin(math.radians(a)) * 18.2:.1f}" '
+            f'stroke="#8a6e4b" stroke-width="1.25" stroke-linecap="round"/>'
+            for a in range(0, 360, 24)
+        )
+        # Iconic Golden-Limestone Fibonacci Logarithmic Spiral
+        + f'<path d="M1,0 C1,-2.5 -2,-3.5 -4,-1.5 C-6.5,1 -5.5,6 -1.5,7.5 C4,9.5 10,6 11,-0.5 C12.2,-8.5 5.5,-15 -3,-15.5 C-12,-16 -18,-8.5 -18.5,1" '
+        f'fill="none" stroke="#5c452c" stroke-width="2.1" stroke-linecap="round"/>'
+        f'<path d="M-3,-14.2 C5,-13.6 10.6,-7.6 9.8,-0.5 C9,5 3.6,8 -1.2,6.4" fill="none" stroke="#f3e6cc" stroke-opacity="0.65" stroke-width="1.1" stroke-linecap="round"/>'
+        f'<circle cx="-0.5" cy="0" r="2.2" fill="#7c5f3d"/>'
+        f"</g>"
         f"</g>"
 
-        # Curved glass cylinder shading & tall specular vertical light reflections
-        f'<rect x="26" y="122" width="92" height="270" fill="url(#pod-glass-{gid})"/>'
-        f'<rect x="31" y="124" width="5.5" height="266" fill="#ffffff" opacity="0.13"/>'
-        f'<rect x="40" y="124" width="2" height="266" fill="#ffffff" opacity="0.06"/>'
+        # === CENTER ON CREDENZA: GLASS BELL-JAR CLOCHE WITH AMETHYST CRYSTAL CLUSTER (x=108..148, y=274..328) ===
+        f"<g>"
+        # Soft amethyst mineral shimmer
+        f'<ellipse cx="128" cy="306" rx="22" ry="20" fill="url(#crystal-glow-{gid})"/>'
+        # Dark walnut circular cloche base
+        f'<rect x="110" y="323" width="36" height="5" rx="2" fill="{pal["cab_wood"]}" stroke="{pal["cab_trim"]}" stroke-width="0.7"/>'
+        # Faceted crystalline amethyst/violet quartz cluster inside the cloche
+        f'<polygon points="122,323 117,303 122,296 127,303 127,323" fill="#7c3aed" stroke="#4c1d95" stroke-width="0.8"/>'
+        f'<polygon points="122,296 124.5,303 124.5,322 121,322" fill="#a78bfa" opacity="0.7"/>'
+        f'<polygon points="126,323 126,294 131,286 136,295 134,323" fill="#8b5cf6" stroke="#4c1d95" stroke-width="0.8"/>'
+        f'<polygon points="131,286 134.5,295 133,322 130,322" fill="#c4b5fd" opacity="0.75"/>'
+        f'<polygon points="133,323 135,305 140,300 142,308 139,323" fill="#6d28d9" stroke="#4c1d95" stroke-width="0.8"/>'
+        f'<polygon points="116,323 114,310 118,307 121,313 120,323" fill="#6d28d9" stroke="#4c1d95" stroke-width="0.7"/>'
+        # Tiny sparkling crystal highlight glint
+        f'<circle class="hud-dot" cx="131" cy="292" r="1.4" fill="#ffffff"/>'
+        # Ultra-clear arched glass bell-jar dome & top finial knob
+        f'<path d="M112,323 L112,296 A16,16 0 0,1 144,296 L144,323 Z" fill="#e0f2fe" fill-opacity="0.11" stroke="#bae6fd" stroke-opacity="0.65" stroke-width="1.1"/>'
+        f'<path d="M116,320 L116,297 A12,12 0 0,1 124,286" fill="none" stroke="#ffffff" stroke-opacity="0.38" stroke-width="1.6" stroke-linecap="round"/>'
+        f'<circle cx="128" cy="278" r="2.6" fill="#bae6fd" fill-opacity="0.65" stroke="#e0f2fe" stroke-width="0.8"/>'
         f"</g>"
 
-        # Vertical chrome-titanium structural struts & crisp glass capsule outline
-        f'<rect x="23.5" y="122" width="4" height="270" fill="#475569"/>'
-        f'<rect x="116.5" y="122" width="4" height="270" fill="#475569"/>'
-        f'<rect x="25.5" y="122" width="93" height="270" rx="3" fill="none" stroke="#94a3b8" stroke-opacity="0.58" stroke-width="1.2"/>'
-
-        # === TOP ARMORED GANTRY CANOPY (y=92..123) ===
-        f'<rect x="16" y="92" width="112" height="17" rx="4" fill="#1e2636" stroke="#475569" stroke-width="1.4"/>'
-        f'<rect x="21" y="108" width="102" height="14" rx="2.5" fill="#2d394f" stroke="#64748b" stroke-width="1.1"/>'
-        # Overhead cyan canopy spotlight emitter bar
-        f'<rect x="36" y="120" width="72" height="3" rx="1.4" fill="#a5f3fc"/>'
-        # Canopy Stark power telemetry bar & status LEDs
-        f'<circle class="arc-node" cx="27" cy="100.5" r="2.1" fill="#22d3ee"/>'
-        f'<circle class="arc-node" cx="117" cy="100.5" r="2.1" fill="#22d3ee"/>'
-        f'<rect x="44" y="98.5" width="56" height="4" rx="1.5" fill="#0f172a" stroke="#334155" stroke-width="0.7"/>'
-        f'<rect class="arc-core-pulse" x="50" y="99.6" width="44" height="1.8" rx="0.9" fill="#22d3ee"/>'
+        # === RIGHT ON CREDENZA: STACKED LINEN BOOKS & FLICKERING APOTHECARY CANDLE (x=153..203, y=287..328) ===
+        f"<g>"
+        # Bottom slate-navy hardcover book
+        f'<rect x="153" y="320" width="48" height="8" rx="1.5" fill="#2c3e50" stroke="#1e293b" stroke-width="0.8"/>'
+        f'<rect x="155" y="322" width="44" height="4" fill="#e2d9c8" opacity="0.85"/>'
+        f'<rect x="153" y="320" width="6" height="8" rx="1" fill="#1e2d3b"/>'
+        # Top sand-ivory linen hardcover book with brass inlay
+        f'<rect x="156" y="313" width="42" height="7" rx="1.5" fill="#e5dccb" stroke="#bfb29a" stroke-width="0.8"/>'
+        f'<rect x="167" y="315.5" width="18" height="2" rx="0.5" fill="{pal["cab_trim"]}"/>'
+        # Warm glowing amber-glass apothecary candle on the books
+        f'<ellipse class="lantern-halo" cx="177" cy="292" rx="19" ry="15" fill="url(#candle-glow-{gid})"/>'
+        f'<rect x="169" y="298" width="16" height="15" rx="2" fill="#78350f" stroke="#b45309" stroke-width="0.9"/>'
+        f'<rect x="171" y="302" width="12" height="8" rx="0.8" fill="#f5ebd6"/>'
+        f'<line x1="173" y1="305" x2="181" y2="305" stroke="#5c4033" stroke-width="1"/>'
+        f'<line x1="174.5" y1="307.5" x2="179.5" y2="307.5" stroke="#9d7b60" stroke-width="0.8"/>'
+        f'<line x1="177" y1="298" x2="177" y2="295" stroke="#1e293b" stroke-width="1"/>'
+        f'<g class="candle-flicker">'
+        f'<path d="M177,287 C180,291 180.2,295 177,296 C173.8,295 174,291 177,287 Z" fill="#f59e0b"/>'
+        f'<path d="M177,290 C178.6,292.4 178.6,294.8 177,295.4 C175.4,294.8 175.4,292.4 177,290 Z" fill="#fef08a"/>'
+        f"</g>"
+        f"</g>"
         f"</g>"
     )
 
@@ -1542,8 +1501,10 @@ def build_pixel_room_svg(
     .eq3 {{ transform-origin: 578px 55px; animation: eqPulse 1.3s ease-in-out -0.6s infinite; }}
     .eq4 {{ transform-origin: 583px 55px; animation: eqPulse 0.95s ease-in-out -0.15s infinite; }}
     @keyframes eqPulse {{ 0%,100% {{ transform: scaleY(0.32); }} 50% {{ transform: scaleY(1); }} }}
-    .pod-scan {{ animation: podScan 6.8s ease-in-out infinite; }}
-    @keyframes podScan {{ 0%,100% {{ transform: translateY(6px); }} 50% {{ transform: translateY(254px); }} }}
+    .lantern-halo {{ animation: warmGlow 4.2s ease-in-out infinite; }}
+    @keyframes warmGlow {{ 0%,100% {{ opacity: 1; }} 50% {{ opacity: 0.72; }} }}
+    .candle-flicker {{ transform-origin: 177px 296px; animation: cFlicker 2.1s ease-in-out infinite; }}
+    @keyframes cFlicker {{ 0%,100% {{ transform: scale(1, 1) rotate(0deg); }} 35% {{ transform: scale(0.95, 1.07) rotate(-3deg); }} 70% {{ transform: scale(1.04, 0.96) rotate(2.5deg); }} }}
 
     /* Owl animations (daytime sleeping vs nighttime active) */
     .owl-breathe {{ transform-origin: 744px 376px; animation: owlBr 4.2s ease-in-out infinite; }}
@@ -1601,7 +1562,7 @@ def build_pixel_room_svg(
   </style>
   <defs>
     <clipPath id="{clip_room}"><rect width="880" height="448" rx="14"/></clipPath>
-    <clipPath id="{clip_sky}"><rect x="36" y="12" width="22" height="42"/></clipPath>
+    <clipPath id="{clip_sky}"><rect x="9" y="12" width="46" height="42"/></clipPath>
     <clipPath id="{clip_screen}"><rect x="314" y="167" width="260" height="90"/></clipPath>
   </defs>
 
@@ -1623,20 +1584,23 @@ def build_pixel_room_svg(
       <rect x="0" y="88" width="220" height="24" fill="{pal["floor"]}"/>
       {planks}
 
-      <!-- TALL ARCHITECTURAL WEATHER WINDOW (shifted cleanly right of Iron Man pod) -->
-      <rect x="33" y="9" width="28" height="48" fill="{pal["window_frame"]}"/>
-      <rect x="34" y="10" width="26" height="46" fill="{pal["window_trim"]}"/>
-      <rect x="35" y="11" width="24" height="44" fill="{pal["window_frame"]}"/>
+      <!-- ARCHITECTURAL WEATHER WINDOW (Coimbatore live sky) -->
+      <rect x="6" y="9" width="52" height="48" fill="{pal["window_frame"]}"/>
+      <rect x="7" y="10" width="50" height="46" fill="{pal["window_trim"]}"/>
+      <rect x="8" y="11" width="48" height="44" fill="{pal["window_frame"]}"/>
       {render_weather_window(weather, clip_sky)}
       <!-- Sheer vertical curtain edge inside left of window -->
-      <rect x="36" y="12" width="3" height="42" fill="{pal["curtain"]}" opacity="0.68"/>
-      <!-- Sleek horizontal transom mullion -->
-      <rect x="36" y="32" width="22" height="2" fill="{pal["window_frame"]}"/>
-      <!-- Glass glint -->
-      <rect x="41" y="15" width="2" height="1" fill="#ffffff" opacity="0.35"/>
+      <rect x="9" y="12" width="4" height="42" fill="{pal["curtain"]}" opacity="0.72"/>
+      <rect x="11" y="12" width="1" height="42" fill="{pal["curtain_fold"]}" opacity="0.75"/>
+      <!-- Sleek Window Mullions -->
+      <rect x="31" y="12" width="2" height="42" fill="{pal["window_frame"]}"/>
+      <rect x="9" y="32" width="46" height="2" fill="{pal["window_frame"]}"/>
+      <!-- Glass glints -->
+      <rect x="15" y="15" width="2" height="1" fill="#ffffff" opacity="0.35"/>
+      <rect x="36" y="36" width="2" height="1" fill="#ffffff" opacity="0.28"/>
       <!-- Minimalist Window Sill -->
-      <rect x="32" y="57" width="30" height="3" fill="{pal["window_sill"]}"/>
-      <rect x="33" y="60" width="28" height="1" fill="{pal["desk_edge"]}"/>
+      <rect x="4" y="57" width="56" height="3" fill="{pal["window_sill"]}"/>
+      <rect x="5" y="60" width="54" height="1" fill="{pal["desk_edge"]}"/>
 
       <!-- FLOATING MODERN WALNUT DESK -->
       <rect x="57" y="99" width="102" height="3" fill="#000000" opacity="0.28"/>
@@ -1739,8 +1703,8 @@ def build_pixel_room_svg(
     <!-- Floating Walnut Shelf: Audiophile Spinning Vinyl Turntable + Sculpted Bonsai Tree -->
     {render_turntable_bonsai_shelf(pal)}
 
-    <!-- Tall Hall-of-Armor Glass Capsule with Iron Man Suit -->
-    {render_ironman_capsule(pal)}
+    <!-- Curated Collector's Credenza with Ammonite Fossil, Amethyst Crystal Cloche, Books, and Candle -->
+    {render_fossil_credenza(pal)}
 
     <!-- Studio Owl perched on the wooden window sill (sleeps by day, awake by night) -->
     {render_windowsill_owl(weather["is_day"])}
