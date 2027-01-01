@@ -790,51 +790,123 @@ def render_turntable_bonsai_shelf(pal: dict[str, Any]) -> str:
     )
 
 
-def render_analog_clock(weather: dict[str, Any], pal: dict[str, Any]) -> str:
-    """Pure minimalist brass-bezel analog wall clock showing exact live Coimbatore IST time (no text box)."""
+def render_arc_reactor_and_conduits(pal: dict[str, Any]) -> str:
+    """
+    Stark-style Iron Man Arc Reactor mounted in the walnut wall (cx=336, cy=68)
+    with recessed titanium power conduits and flowing cyan energy pulses powering
+    the Apple Mac, weather plaque, 3-watch showcase, vinyl turntable, and desk bus.
+    """
     cx, cy = 336, 68
-    r = 28
-    hour = weather["hour"] % 12
-    minute = weather["minute"]
-    hour_angle = (hour + minute / 60.0) * 30.0
-    min_angle = minute * 6.0
+    gid = pal["card_bg"].lstrip("#")
 
-    ticks: list[str] = []
-    for i in range(12):
-        ang = math.radians(i * 30 - 90)
-        r_in = r - (6.0 if i % 3 == 0 else 3.8)
-        r_out = r - 2.2
-        x1 = cx + r_in * math.cos(ang)
-        y1 = cy + r_in * math.sin(ang)
-        x2 = cx + r_out * math.cos(ang)
-        y2 = cy + r_out * math.sin(ang)
-        sw = 2.1 if i % 3 == 0 else 1.1
-        col = pal["clock_ring"] if i % 3 == 0 else pal["clock_tick"]
-        ticks.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{col}" stroke-width="{sw}"/>')
+    # 10 iconic radial copper induction coils around the luminous palladium ring
+    coils: list[str] = []
+    for i in range(10):
+        ang = i * 36
+        coils.append(
+            f'<g transform="translate({cx},{cy}) rotate({ang})">'
+            f'<rect x="-2.4" y="-23.5" width="4.8" height="7.5" rx="0.8" fill="#b45309" stroke="#78350f" stroke-width="0.6"/>'
+            f'<line x1="-2.2" y1="-21.5" x2="2.2" y2="-21.5" stroke="#f59e0b" stroke-width="0.7"/>'
+            f'<line x1="-2.2" y1="-19.5" x2="2.2" y2="-19.5" stroke="#f59e0b" stroke-width="0.7"/>'
+            f'<line x1="-2.2" y1="-17.5" x2="2.2" y2="-17.5" stroke="#f59e0b" stroke-width="0.7"/>'
+            f"</g>"
+        )
+
+    # Architectural 90-degree power conduit paths flowing OUTWARD from the Arc Reactor
+    conduit_paths = [
+        # 1. Straight down into Apple Mac display
+        "M336,98 L336,124",
+        # 2. Right into @KodeWithKeshav status plaque
+        "M366,68 L404,68",
+        # 3. Right & along ceiling cornice straight into 3-Watch Showcase
+        "M366,68 L388,68 L388,21 L744,21 L744,36",
+        # 4. Watch Showcase down into spinning Vinyl Turntable
+        "M696,124 L696,158",
+        # 5. Left to acoustic wall seam & down to desk/lamp power bus
+        "M306,68 L270,68 L270,298 L254,298",
+    ]
+
+    conduits_svg: list[str] = []
+    for idx, d in enumerate(conduit_paths):
+        delay = f"-{idx * 0.45:.2f}s"
+        # Recessed dark titanium track
+        conduits_svg.append(
+            f'<path d="{d}" fill="none" stroke="#18202c" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>'
+            f'<path d="{d}" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
+            # Faint steady cyan power bus
+            f'<path d="{d}" fill="none" stroke="#0891b2" stroke-opacity="0.75" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>'
+            # Animated traveling plasma energy pulses flowing outward!
+            f'<path class="energy-flow" style="animation-delay:{delay}" d="{d}" fill="none" stroke="#a5f3fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 38"/>'
+        )
+
+    # Crisp glowing cyan power junction nodes at key corners & entry ports
+    nodes = [
+        (336, 124), (388, 68), (404, 68), (388, 21),
+        (744, 21), (744, 36), (696, 124), (696, 158),
+        (270, 68), (270, 298),
+    ]
+    nodes_svg = "".join(
+        f'<circle cx="{nx}" cy="{ny}" r="2.6" fill="#0e1726" stroke="#22d3ee" stroke-width="1"/>'
+        f'<circle class="arc-node" cx="{nx}" cy="{ny}" r="1.2" fill="#e0f2fe"/>'
+        for nx, ny in nodes
+    )
 
     return (
         f"<g>"
-        f'<circle cx="{cx + 2}" cy="{cy + 3}" r="{r + 2.5}" fill="#000000" opacity="0.28"/>'
-        f'<circle cx="{cx}" cy="{cy}" r="{r + 2.5}" fill="{pal["clock_ring"]}"/>'
-        f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{pal["clock_face"]}"/>'
-        f'{"".join(ticks)}'
-        # Exact live IST Hour Hand (advances continuously)
-        f'<g transform="translate({cx},{cy}) rotate({hour_angle:.1f})">'
-        f'<g class="hour-hand">'
-        f'<line x1="0" y1="3.5" x2="0" y2="-14" stroke="{pal["clock_hand"]}" stroke-width="2.6" stroke-linecap="round"/>'
-        f"</g></g>"
-        # Exact live IST Minute Hand (advances continuously)
-        f'<g transform="translate({cx},{cy}) rotate({min_angle:.1f})">'
-        f'<g class="min-hand">'
-        f'<line x1="0" y1="4.5" x2="0" y2="-20" stroke="{pal["clock_hand"]}" stroke-width="1.8" stroke-linecap="round"/>'
-        f"</g></g>"
-        # Smooth sweeping emerald Second Hand
+        f"<defs>"
+        f'<radialGradient id="arc-halo-{gid}">'
+        f'<stop offset="0%" stop-color="#a5f3fc" stop-opacity="0.55"/>'
+        f'<stop offset="38%" stop-color="#22d3ee" stop-opacity="0.24"/>'
+        f'<stop offset="72%" stop-color="#0891b2" stop-opacity="0.08"/>'
+        f'<stop offset="100%" stop-color="#0891b2" stop-opacity="0"/>'
+        f"</radialGradient>"
+        f'<radialGradient id="arc-core-{gid}">'
+        f'<stop offset="0%" stop-color="#ffffff"/>'
+        f'<stop offset="45%" stop-color="#a5f3fc"/>'
+        f'<stop offset="80%" stop-color="#22d3ee"/>'
+        f'<stop offset="100%" stop-color="#0891b2"/>'
+        f"</radialGradient>"
+        f"</defs>"
+
+        # === ANIMATED POWER CONDUITS DISTRIBUTING ENERGY ACROSS THE ROOM ===
+        f'{"".join(conduits_svg)}'
+        f"{nodes_svg}"
+
+        # === STARK ARC REACTOR WALL UNIT (cx=336, cy=68) ===
+        # Feathered cyan ambient glow lighting up the surrounding walnut slats
+        f'<circle class="arc-halo-pulse" cx="{cx}" cy="{cy}" r="54" fill="url(#arc-halo-{gid})"/>'
+        # Drop shadow & recessed brushed-titanium outer bezel ring
+        f'<circle cx="{cx + 2}" cy="{cy + 3}" r="30.5" fill="#000000" opacity="0.38"/>'
+        f'<circle cx="{cx}" cy="{cy}" r="30" fill="#1e2636" stroke="#475569" stroke-width="1.8"/>'
+        f'<circle cx="{cx}" cy="{cy}" r="26.5" fill="#0b111c" stroke="#64748b" stroke-width="1"/>'
+        # 4 titanium mounting bolts on outer bezel
+        f'<circle cx="{cx - 20}" cy="{cy - 20}" r="1.4" fill="#94a3b8"/>'
+        f'<circle cx="{cx + 20}" cy="{cy - 20}" r="1.4" fill="#94a3b8"/>'
+        f'<circle cx="{cx - 20}" cy="{cy + 20}" r="1.4" fill="#94a3b8"/>'
+        f'<circle cx="{cx + 20}" cy="{cy + 20}" r="1.4" fill="#94a3b8"/>'
+
+        # Luminous outer cyan palladium plasma ring
+        f'<circle cx="{cx}" cy="{cy}" r="20" fill="none" stroke="#22d3ee" stroke-width="6.5" opacity="0.38"/>'
+        f'<circle class="arc-core-pulse" cx="{cx}" cy="{cy}" r="20" fill="none" stroke="#67e8f9" stroke-width="4.2"/>'
+        f'<circle cx="{cx}" cy="{cy}" r="20" fill="none" stroke="#ecfeff" stroke-width="1.4"/>'
+
+        # 10 iconic radial copper induction coils
+        f'{"".join(coils)}'
+
+        # Inner mechanical titanium retainer ring & subtle rotating energy iris
+        f'<circle cx="{cx}" cy="{cy}" r="14" fill="#0c1524" stroke="#475569" stroke-width="1.3"/>'
         f'<g transform="translate({cx},{cy})">'
-        f'<g class="sec-hand">'
-        f'<line x1="0" y1="5.5" x2="0" y2="-21.5" stroke="{pal["accent_green"]}" stroke-width="1.15" stroke-linecap="round"/>'
+        f'<g class="arc-spin">'
+        f'<circle cx="0" cy="0" r="11" fill="none" stroke="#22d3ee" stroke-width="1.4" stroke-dasharray="6 5.5"/>'
+        f'<polygon points="0,-9.5 8.2,4.8 -8.2,4.8" fill="none" stroke="#67e8f9" stroke-opacity="0.7" stroke-width="1.1"/>'
         f"</g>"
-        f'<circle cx="0" cy="0" r="2.4" fill="{pal["clock_ring"]}"/>'
         f"</g>"
+
+        # Brilliant pulsing white-cyan Arc Reactor center core
+        f'<circle class="arc-core-pulse" cx="{cx}" cy="{cy}" r="8.2" fill="url(#arc-core-{gid})"/>'
+        f'<circle cx="{cx}" cy="{cy}" r="4.2" fill="#ffffff"/>'
+        # Subtle glass dome reflection glint
+        f'<path d="M{cx - 12},{cy - 10} A16,16 0 0,1 {cx + 4},{cy - 15}" fill="none" stroke="#ffffff" stroke-opacity="0.4" stroke-width="1.6" stroke-linecap="round"/>'
         f"</g>"
     )
 
@@ -1318,11 +1390,15 @@ def build_pixel_room_svg(
     .sway {{ transform-origin: 22px 82px; animation: sway 5.4s ease-in-out infinite; }}
     @keyframes sway {{ 0%,100% {{ transform: rotate(0deg); }} 50% {{ transform: rotate(2.2deg); }} }}
 
-    /* Live continuous analog clock hands */
-    .sec-hand {{ animation: sweep 60s linear infinite; }}
-    .min-hand {{ animation: sweep 3600s linear infinite; }}
-    .hour-hand {{ animation: sweep 43200s linear infinite; }}
-    @keyframes sweep {{ from {{ transform: rotate(0deg); }} to {{ transform: rotate(360deg); }} }}
+    /* Iron Man Arc Reactor core pulse, rotating energy iris, and outward room power conduits */
+    .arc-core-pulse {{ animation: arcPulse 2.8s ease-in-out infinite; }}
+    @keyframes arcPulse {{ 0%,100% {{ opacity: 1; }} 50% {{ opacity: 0.78; }} }}
+    .arc-halo-pulse {{ animation: arcHalo 2.8s ease-in-out infinite; }}
+    @keyframes arcHalo {{ 0%,100% {{ opacity: 1; }} 50% {{ opacity: 0.65; }} }}
+    .arc-spin {{ animation: watchSpin 16s linear infinite; }}
+    .arc-node {{ animation: arcPulse 2.2s ease-in-out infinite; }}
+    .energy-flow {{ animation: energyFlow 2.4s linear infinite; }}
+    @keyframes energyFlow {{ from {{ stroke-dashoffset: 48; }} to {{ stroke-dashoffset: 0; }} }}
 
     /* All 3 luxury watches rotating continuously in sync */
     .watch-spin {{ animation: watchSpin 10s linear infinite; }}
@@ -1528,8 +1604,8 @@ def build_pixel_room_svg(
       <path d="M 8.6,-1.6 C 8.6,-5.1 11.4,-6.8 11.6,-6.9 C 9.9,-9.3 7.4,-9.6 6.5,-9.7 C 4.3,-9.9 2.2,-8.4 1.1,-8.4 C 0.0,-8.4 -1.7,-9.7 -3.5,-9.6 C -5.8,-9.6 -8.0,-8.2 -9.2,-6.1 C -11.7,-1.8 -9.8,4.6 -7.4,8.1 C -6.2,9.8 -4.8,11.7 -3.0,11.6 C -1.2,11.5 -0.5,10.5 1.7,10.5 C 3.8,10.5 4.4,11.6 6.3,11.6 C 8.2,11.5 9.4,9.8 10.6,8.1 C 12.0,6.1 12.5,4.2 12.6,4.1 C 12.5,4.0 8.6,2.5 8.6,-1.6 Z"/>
     </g>
 
-    <!-- Pure Analog Horology Wall Clock (exact live Coimbatore IST time, no text box) -->
-    {render_analog_clock(weather, pal)}
+    <!-- Stark Arc Reactor & Animated Room Power Conduits -->
+    {render_arc_reactor_and_conduits(pal)}
 
     <!-- Weather Plaque above Mac -->
     <rect x="404" y="42" width="188" height="44" rx="7" fill="{pal["card_bg"]}" stroke="{pal["card_border"]}" stroke-width="1.2"/>
