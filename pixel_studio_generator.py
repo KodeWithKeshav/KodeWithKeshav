@@ -120,7 +120,8 @@ def fetch_weather() -> dict[str, Any]:
         code = int(cur.get("weather_code", 1))
         label, kind = WMO_WEATHER.get(code, ("Partly Cloudy", "partly"))
         temp = round(float(cur.get("temperature_2m", 28.0)))
-        is_day = bool(cur.get("is_day", 1 if 6 <= hour < 19 else 0))
+        raw_is_day = cur.get("is_day")
+        is_day = bool(raw_is_day) if raw_is_day is not None else (6 <= hour < 19)
         return {
             "city": CITY_NAME,
             "temp_c": temp,
@@ -1088,28 +1089,66 @@ def render_electronic_hud_display(
     )
 
 
-def render_fossil_credenza(pal: dict[str, Any]) -> str:
+def render_ironman_credenza(pal: dict[str, Any]) -> str:
     """
-    Curated Mid-Century Fluted Walnut Collector's Credenza beneath the full-size window
-    (SVG coords x=32..214, y=258..404):
-      - Fluted walnut credenza on tapered brass-tipped legs with circular brass pulls
-      - Left: Sculpted spiral Ammonite Fossil specimen mounted on a brass & obsidian museum easel
-      - Center: Glass museum bell-jar cloche displaying a faceted amethyst/quartz mineral crystal
-      - Right: Stacked linen archive books topped with a warm flickering amber-glass apothecary candle
+    Mid-Century Fluted Walnut Collector's Credenza beneath the full-size window
+    (SVG coords x=32..214, y=248..404) showcasing ONLY a realistic sculpted
+    Iron Man helmet (Mark III/VII titanium-gold & candy-crimson armor) with
+    luminous glowing arc-white/cyan eyes on a sleek matte-obsidian display base.
     """
     gid = pal["card_bg"].lstrip("#")
     return (
         f"<g>"
         f"<defs>"
-        f'<radialGradient id="candle-glow-{gid}">'
-        f'<stop offset="0%" stop-color="#fde047" stop-opacity="0.44"/>'
-        f'<stop offset="55%" stop-color="#f59e0b" stop-opacity="0.14"/>'
-        f'<stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>'
+        # Candy-crimson automotive clear-coat armor metallic gradients
+        f'<linearGradient id="im-red-{gid}" x1="0.18" y1="0.06" x2="0.88" y2="0.96">'
+        f'<stop offset="0%" stop-color="#ef4444"/>'
+        f'<stop offset="22%" stop-color="#c81e1e"/>'
+        f'<stop offset="56%" stop-color="#991b1b"/>'
+        f'<stop offset="86%" stop-color="#6b1014"/>'
+        f'<stop offset="100%" stop-color="#450a0a"/>'
+        f"</linearGradient>"
+        f'<linearGradient id="im-red-dome-{gid}" x1="0.28" y1="0.0" x2="0.72" y2="1.0">'
+        f'<stop offset="0%" stop-color="#f87171"/>'
+        f'<stop offset="18%" stop-color="#dc2626"/>'
+        f'<stop offset="58%" stop-color="#991b1b"/>'
+        f'<stop offset="100%" stop-color="#5c0d11"/>'
+        f"</linearGradient>"
+        f'<linearGradient id="im-red-side-{gid}" x1="0.0" y1="0.1" x2="1.0" y2="0.9">'
+        f'<stop offset="0%" stop-color="#5c0d11"/>'
+        f'<stop offset="48%" stop-color="#8b151a"/>'
+        f'<stop offset="100%" stop-color="#450a0a"/>'
+        f"</linearGradient>"
+        # Sculpted brushed titanium-gold alloy faceplate gradients
+        f'<linearGradient id="im-gold-{gid}" x1="0.2" y1="0.05" x2="0.84" y2="0.95">'
+        f'<stop offset="0%" stop-color="#fef08a"/>'
+        f'<stop offset="18%" stop-color="#e5b94c"/>'
+        f'<stop offset="48%" stop-color="#c99324"/>'
+        f'<stop offset="78%" stop-color="#9a6711"/>'
+        f'<stop offset="100%" stop-color="#6e4409"/>'
+        f"</linearGradient>"
+        f'<linearGradient id="im-gold-hi-{gid}" x1="0.25" y1="0.0" x2="0.75" y2="1.0">'
+        f'<stop offset="0%" stop-color="#fef9c3"/>'
+        f'<stop offset="40%" stop-color="#eab949"/>'
+        f'<stop offset="100%" stop-color="#a87316"/>'
+        f"</linearGradient>"
+        f'<linearGradient id="im-gold-sh-{gid}" x1="0.0" y1="0.0" x2="1.0" y2="1.0">'
+        f'<stop offset="0%" stop-color="#8f5c0e"/>'
+        f'<stop offset="55%" stop-color="#b57d1a"/>'
+        f'<stop offset="100%" stop-color="#653d08"/>'
+        f"</linearGradient>"
+        # Luminous arc-reactor white/cyan eye light bloom
+        f'<radialGradient id="im-eye-aura-{gid}">'
+        f'<stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>'
+        f'<stop offset="26%" stop-color="#e0f2fe" stop-opacity="0.88"/>'
+        f'<stop offset="52%" stop-color="#38bdf8" stop-opacity="0.48"/>'
+        f'<stop offset="78%" stop-color="#0ea5e9" stop-opacity="0.16"/>'
+        f'<stop offset="100%" stop-color="#0284c7" stop-opacity="0"/>'
         f"</radialGradient>"
-        f'<radialGradient id="crystal-glow-{gid}">'
-        f'<stop offset="0%" stop-color="#c4b5fd" stop-opacity="0.34"/>'
-        f'<stop offset="65%" stop-color="#7c3aed" stop-opacity="0.09"/>'
-        f'<stop offset="100%" stop-color="#7c3aed" stop-opacity="0"/>'
+        f'<radialGradient id="im-room-cast-{gid}">'
+        f'<stop offset="0%" stop-color="#bae6fd" stop-opacity="0.34"/>'
+        f'<stop offset="48%" stop-color="#38bdf8" stop-opacity="0.12"/>'
+        f'<stop offset="100%" stop-color="#0284c7" stop-opacity="0"/>'
         f"</radialGradient>"
         f"</defs>"
 
@@ -1137,74 +1176,117 @@ def render_fossil_credenza(pal: dict[str, Any]) -> str:
         f'<circle cx="133" cy="358.5" r="2.6" fill="{pal["cab_trim"]}" stroke="#785c1b" stroke-width="0.6"/>'
         f"</g>"
 
-        # === LEFT ON CREDENZA: SPIRAL AMMONITE FOSSIL ON MUSEUM BRASS STAND (x=44..102, y=268..328) ===
+        # === CENTERPIECE ON TABLE: REALISTIC IRON MAN HELMET WITH GLOWING EYES (cx=122, y=250..328) ===
         f"<g>"
-        # Matte obsidian museum plinth + brushed-brass vertical specimen rod & cradle
-        f'<rect x="54" y="321" width="38" height="7" rx="1.8" fill="#18202e" stroke="#475569" stroke-width="0.9"/>'
-        f'<rect x="61" y="323.5" width="24" height="2" rx="0.8" fill="{pal["cab_trim"]}" opacity="0.85"/>'
-        f'<line x1="73" y1="321" x2="73" y2="309" stroke="{pal["cab_trim"]}" stroke-width="2.4" stroke-linecap="round"/>'
-        f'<path d="M62,306 Q73,314 84,306" fill="none" stroke="{pal["cab_trim"]}" stroke-width="1.8" stroke-linecap="round"/>'
-        # Sculpted petrified Spiral Ammonite Fossil shell (cx=73, cy=291, r=20)
-        f'<g transform="translate(73, 291)">'
-        # Limestone outer fossil matrix contour
-        f'<circle cx="0" cy="0" r="19.5" fill="#bfa37a" stroke="#6e573b" stroke-width="1.4"/>'
-        f'<circle cx="-1" cy="0.5" r="16.8" fill="#d9c39e"/>'
-        # Subtle ribbed radial fossil chambers around the outer whorl
-        + "".join(
-            f'<line x1="{math.cos(math.radians(a)) * 8.5:.1f}" y1="{math.sin(math.radians(a)) * 8.5:.1f}" '
-            f'x2="{math.cos(math.radians(a)) * 18.2:.1f}" y2="{math.sin(math.radians(a)) * 18.2:.1f}" '
-            f'stroke="#8a6e4b" stroke-width="1.25" stroke-linecap="round"/>'
-            for a in range(0, 360, 24)
-        )
-        # Iconic Golden-Limestone Fibonacci Logarithmic Spiral
-        + f'<path d="M1,0 C1,-2.5 -2,-3.5 -4,-1.5 C-6.5,1 -5.5,6 -1.5,7.5 C4,9.5 10,6 11,-0.5 C12.2,-8.5 5.5,-15 -3,-15.5 C-12,-16 -18,-8.5 -18.5,1" '
-        f'fill="none" stroke="#5c452c" stroke-width="2.1" stroke-linecap="round"/>'
-        f'<path d="M-3,-14.2 C5,-13.6 10.6,-7.6 9.8,-0.5 C9,5 3.6,8 -1.2,6.4" fill="none" stroke="#f3e6cc" stroke-opacity="0.65" stroke-width="1.1" stroke-linecap="round"/>'
-        f'<circle cx="-0.5" cy="0" r="2.2" fill="#7c5f3d"/>'
-        f"</g>"
-        f"</g>"
+        # Soft ambient cyan eye-light wash on wall/credenza around the helmet
+        f'<ellipse class="im-eye-halo" cx="122" cy="288" rx="44" ry="26" fill="url(#im-room-cast-{gid})"/>'
+        # Contact shadow on walnut tabletop
+        f'<ellipse cx="122" cy="327.5" rx="34" ry="3.8" fill="#000000" opacity="0.45"/>'
 
-        # === CENTER ON CREDENZA: GLASS BELL-JAR CLOCHE WITH AMETHYST CRYSTAL CLUSTER (x=108..148, y=274..328) ===
-        f"<g>"
-        # Soft amethyst mineral shimmer
-        f'<ellipse cx="128" cy="306" rx="22" ry="20" fill="url(#crystal-glow-{gid})"/>'
-        # Dark walnut circular cloche base
-        f'<rect x="110" y="323" width="36" height="5" rx="2" fill="{pal["cab_wood"]}" stroke="{pal["cab_trim"]}" stroke-width="0.7"/>'
-        # Faceted crystalline amethyst/violet quartz cluster inside the cloche
-        f'<polygon points="122,323 117,303 122,296 127,303 127,323" fill="#7c3aed" stroke="#4c1d95" stroke-width="0.8"/>'
-        f'<polygon points="122,296 124.5,303 124.5,322 121,322" fill="#a78bfa" opacity="0.7"/>'
-        f'<polygon points="126,323 126,294 131,286 136,295 134,323" fill="#8b5cf6" stroke="#4c1d95" stroke-width="0.8"/>'
-        f'<polygon points="131,286 134.5,295 133,322 130,322" fill="#c4b5fd" opacity="0.75"/>'
-        f'<polygon points="133,323 135,305 140,300 142,308 139,323" fill="#6d28d9" stroke="#4c1d95" stroke-width="0.8"/>'
-        f'<polygon points="116,323 114,310 118,307 121,313 120,323" fill="#6d28d9" stroke="#4c1d95" stroke-width="0.7"/>'
-        # Tiny sparkling crystal highlight glint
-        f'<circle class="hud-dot" cx="131" cy="292" r="1.4" fill="#ffffff"/>'
-        # Ultra-clear arched glass bell-jar dome & top finial knob
-        f'<path d="M112,323 L112,296 A16,16 0 0,1 144,296 L144,323 Z" fill="#e0f2fe" fill-opacity="0.11" stroke="#bae6fd" stroke-opacity="0.65" stroke-width="1.1"/>'
-        f'<path d="M116,320 L116,297 A12,12 0 0,1 124,286" fill="none" stroke="#ffffff" stroke-opacity="0.38" stroke-width="1.6" stroke-linecap="round"/>'
-        f'<circle cx="128" cy="278" r="2.6" fill="#bae6fd" fill-opacity="0.65" stroke="#e0f2fe" stroke-width="0.8"/>'
-        f"</g>"
+        # Sleek matte-obsidian & brushed-titanium collector display plinth
+        f'<path d="M95,327 L99,321.5 L145,321.5 L149,327 Z" fill="#151b26" stroke="#334155" stroke-width="0.9"/>'
+        f'<rect x="94" y="326" width="56" height="2.4" rx="1" fill="#0b0f17" stroke="#475569" stroke-width="0.5"/>'
+        f'<rect class="im-eye-core" x="108" y="324.2" width="28" height="1.1" rx="0.5" fill="#38bdf8" opacity="0.8"/>'
 
-        # === RIGHT ON CREDENZA: STACKED LINEN BOOKS & FLICKERING APOTHECARY CANDLE (x=153..203, y=287..328) ===
-        f"<g>"
-        # Bottom slate-navy hardcover book
-        f'<rect x="153" y="320" width="48" height="8" rx="1.5" fill="#2c3e50" stroke="#1e293b" stroke-width="0.8"/>'
-        f'<rect x="155" y="322" width="44" height="4" fill="#e2d9c8" opacity="0.85"/>'
-        f'<rect x="153" y="320" width="6" height="8" rx="1" fill="#1e2d3b"/>'
-        # Top sand-ivory linen hardcover book with brass inlay
-        f'<rect x="156" y="313" width="42" height="7" rx="1.5" fill="#e5dccb" stroke="#bfb29a" stroke-width="0.8"/>'
-        f'<rect x="167" y="315.5" width="18" height="2" rx="0.5" fill="{pal["cab_trim"]}"/>'
-        # Warm glowing amber-glass apothecary candle on the books
-        f'<ellipse class="lantern-halo" cx="177" cy="292" rx="19" ry="15" fill="url(#candle-glow-{gid})"/>'
-        f'<rect x="169" y="298" width="16" height="15" rx="2" fill="#78350f" stroke="#b45309" stroke-width="0.9"/>'
-        f'<rect x="171" y="302" width="12" height="8" rx="0.8" fill="#f5ebd6"/>'
-        f'<line x1="173" y1="305" x2="181" y2="305" stroke="#5c4033" stroke-width="1"/>'
-        f'<line x1="174.5" y1="307.5" x2="179.5" y2="307.5" stroke="#9d7b60" stroke-width="0.8"/>'
-        f'<line x1="177" y1="298" x2="177" y2="295" stroke="#1e293b" stroke-width="1"/>'
-        f'<g class="candle-flicker">'
-        f'<path d="M177,287 C180,291 180.2,295 177,296 C173.8,295 174,291 177,287 Z" fill="#f59e0b"/>'
-        f'<path d="M177,290 C178.6,292.4 178.6,294.8 177,295.4 C175.4,294.8 175.4,292.4 177,290 Z" fill="#fef08a"/>'
+        # Dark hollow mechanical neck undersuit ring beneath jaw
+        f'<path d="M104,316 L106,322 L138,322 L140,316 Z" fill="#0d121b" stroke="#263042" stroke-width="0.7"/>'
+        f'<line x1="112" y1="318" x2="112" y2="322" stroke="#1e293b" stroke-width="1.1"/>'
+        f'<line x1="122" y1="318" x2="122" y2="322" stroke="#1e293b" stroke-width="1.1"/>'
+        f'<line x1="132" y1="318" x2="132" y2="322" stroke="#1e293b" stroke-width="1.1"/>'
+
+        # Mechanical ear-hinge pods & titanium jaw pivots (left & right)
+        f'<path d="M93.5,281 C91.2,283 91.2,296 94.2,299.5 L98.5,298 L98.5,282 Z" fill="url(#im-red-side-{gid})" stroke="#3b080a" stroke-width="0.8"/>'
+        f'<ellipse cx="94.5" cy="290.5" rx="2.3" ry="5.5" fill="#94a3b8" stroke="#334155" stroke-width="0.7"/>'
+        f'<ellipse cx="94.5" cy="290.5" rx="1.1" ry="2.7" fill="#d4af37"/>'
+        f'<path d="M150.5,281 C152.8,283 152.8,296 149.8,299.5 L145.5,298 L145.5,282 Z" fill="url(#im-red-side-{gid})" stroke="#3b080a" stroke-width="0.8"/>'
+        f'<ellipse cx="149.5" cy="290.5" rx="2.3" ry="5.5" fill="#64748b" stroke="#1e293b" stroke-width="0.7"/>'
+        f'<ellipse cx="149.5" cy="290.5" rx="1.1" ry="2.7" fill="#b47814"/>'
+
+        # Main sculpted candy-crimson armor helmet shell (cranium + armored cheeks + jaw)
+        f'<path d="M122,251.5 '
+        f'C137.5,251.5 147.8,261.5 149.2,276.5 '
+        f'L149.5,292 C149.4,299.5 146.4,307 141.5,312.5 '
+        f'L133.5,319.2 C130.2,321 126.5,321.8 122,321.8 '
+        f'C117.5,321.8 113.8,321 110.5,319.2 '
+        f'L102.5,312.5 C97.6,307 94.6,299.5 94.5,292 '
+        f'L94.8,276.5 C96.2,261.5 106.5,251.5 122,251.5 Z" '
+        f'fill="url(#im-red-{gid})" stroke="#3b0709" stroke-width="1.15"/>'
+
+        # Sculpted upper cranium dome shading & recessed center crest ridge
+        f'<path d="M97.2,268.5 C101.5,256.8 110.8,252.2 122,252.2 C133.2,252.2 142.5,256.8 146.8,268.5 '
+        f'L141,271 L122,272 L103,271 Z" fill="url(#im-red-dome-{gid})" opacity="0.88"/>'
+        # Center recessed dorsal crest seam on top of helmet
+        f'<path d="M118.4,252.2 L120.2,266.8 L122,268.2 L123.8,266.8 L125.6,252.2 Z" fill="#6b1014" opacity="0.58"/>'
+        f'<line x1="120.1" y1="252.4" x2="120.7" y2="266.5" stroke="#fca5a5" stroke-opacity="0.38" stroke-width="0.7"/>'
+        f'<line x1="123.9" y1="252.4" x2="123.3" y2="266.5" stroke="#3b0709" stroke-opacity="0.55" stroke-width="0.7"/>'
+
+        # Smooth curved side temple armor bevels & jaw flank shadows for 3D metallic volume
+        f'<path d="M95.5,274.5 C97.2,273 99.6,273 101,274.5 L100.5,297 L105.5,311 L102.5,312.5 C97.8,307 95.4,299.5 95.3,292 Z" fill="url(#im-red-side-{gid})" opacity="0.62"/>'
+        f'<path d="M148.5,274.5 C146.8,273 144.4,273 143,274.5 L143.5,297 L138.5,311 L141.5,312.5 C146.2,307 148.6,299.5 148.7,292 Z" fill="#3b0709" opacity="0.54"/>'
+
+        # === ICONIC SCULPTED TITANIUM-GOLD FACEPLATE ===
+        # Main faceplate outer contour with signature central forehead V-notch & angular cheeks
+        f'<path d="M105.2,265.2 L117.2,264.6 L122,270.4 L126.8,264.6 L138.8,265.2 '
+        f'L142.8,275.5 L143.4,291.5 L139.2,304.8 L131.5,313.5 L128.5,317.8 '
+        f'L115.5,317.8 L112.5,313.5 L104.8,304.8 L100.6,291.5 L101.2,275.5 Z" '
+        f'fill="url(#im-gold-{gid})" stroke="#451a03" stroke-width="1.05" stroke-linejoin="round"/>'
+
+        # Upper forehead titanium-gold sculpted highlight planes (left & right brow plates)
+        f'<path d="M105.8,266.2 L116.8,265.7 L121.2,271.2 L120.5,281.2 L102.4,278.4 Z" fill="url(#im-gold-hi-{gid})" opacity="0.72"/>'
+        f'<path d="M138.2,266.2 L127.2,265.7 L122.8,271.2 L123.5,281.2 L141.6,278.4 Z" fill="url(#im-gold-hi-{gid})" opacity="0.46"/>'
+
+        # Sculpted angled cheek bevel shadows (gives unmistakable chiseled Mark III/VII cheekbones)
+        f'<path d="M101.4,291.5 L109.2,293.5 L112.5,305.5 L105.4,304.4 Z" fill="url(#im-gold-sh-{gid})" opacity="0.72"/>'
+        f'<path d="M142.6,291.5 L134.8,293.5 L131.5,305.5 L138.6,304.4 Z" fill="#5c3606" opacity="0.58"/>'
+        # Lower jaw lateral crimson armor inlays framing the chin (iconic Iron Man jawline detail!)
+        f'<path d="M104.8,304.8 L112.2,306.8 L114.8,315.5 L110.2,317.8 L103.8,311.5 Z" fill="url(#im-red-{gid})" stroke="#3b0709" stroke-width="0.7"/>'
+        f'<path d="M139.2,304.8 L131.8,306.8 L129.2,315.5 L133.8,317.8 L140.2,311.5 Z" fill="url(#im-red-side-{gid})" stroke="#3b0709" stroke-width="0.7"/>'
+
+        # Deep recessed orbital eye sockets strictly flanking the continuous gold nose bridge
+        f'<path d="M102.2,279.8 L119.0,283.2 L118.4,288.2 L103.2,286.6 Z" fill="#090e18" stroke="#3b1d06" stroke-width="0.7"/>'
+        f'<path d="M141.8,279.8 L125.0,283.2 L125.6,288.2 L140.8,286.6 Z" fill="#090e18" stroke="#3b1d06" stroke-width="0.7"/>'
+
+        # Seamless chiseled brow-to-nose bridge & metallic specular highlight
+        f'<path d="M119.2,279.5 L124.8,279.5 L125.5,302.5 L122,304.8 L118.5,302.5 Z" fill="url(#im-gold-hi-{gid})" stroke="#78490b" stroke-width="0.55"/>'
+        f'<line x1="121.1" y1="280.6" x2="120.8" y2="303.0" stroke="#fef9c3" stroke-opacity="0.75" stroke-width="0.9"/>'
+
+        # Sharp metallic overhanging brow ridge specular rim
+        f'<path d="M102.8,279.5 L119.2,282.9 M141.2,279.5 L124.8,282.9" fill="none" stroke="#fef08a" stroke-opacity="0.75" stroke-width="0.95" stroke-linecap="round"/>'
+
+        # === LUMINOUS GLOWING IRON MAN EYES (LIGHTING UP!) ===
+        # Wide feathered cyan-white optical bloom spilling onto brow & cheekbones
+        f'<ellipse class="im-eye-halo" cx="111.2" cy="285.2" rx="14" ry="7.5" fill="url(#im-eye-aura-{gid})"/>'
+        f'<ellipse class="im-eye-halo" cx="132.8" cy="285.2" rx="14" ry="7.5" fill="url(#im-eye-aura-{gid})"/>'
+        # Subtle resting dim lens base when briefly powering down
+        f'<polygon points="104.2,282.6 117.8,284.9 117.1,287.4 105.4,286.1" fill="#0c4a6e"/>'
+        f'<polygon points="139.8,282.6 126.2,284.9 126.9,287.4 138.6,286.1" fill="#0c4a6e"/>'
+        # Blazing glowing angular eye slits (electric ice-cyan rim + pure white LED core)
+        f'<g class="im-eye-core">'
+        f'<polygon points="104.0,282.5 117.9,284.9 117.1,287.5 105.2,286.2" fill="#38bdf8" stroke="#bae6fd" stroke-width="0.8"/>'
+        f'<polygon points="104.9,283.1 117.0,285.2 116.5,286.8 105.9,285.6" fill="#ffffff"/>'
+        f'<polygon points="140.0,282.5 126.1,284.9 126.9,287.5 138.8,286.2" fill="#38bdf8" stroke="#bae6fd" stroke-width="0.8"/>'
+        f'<polygon points="139.1,283.1 127.0,285.2 127.5,286.8 138.1,285.6" fill="#ffffff"/>'
         f"</g>"
+        # Reflected electric cyan catchlights grazing the upper golden cheekbones beneath each eye
+        f'<path class="im-eye-halo" d="M105.0,288.6 L117.0,289.7" fill="none" stroke="#e0f2fe" stroke-opacity="0.88" stroke-width="1.15" stroke-linecap="round"/>'
+        f'<path class="im-eye-halo" d="M139.0,288.6 L127.0,289.7" fill="none" stroke="#e0f2fe" stroke-opacity="0.88" stroke-width="1.15" stroke-linecap="round"/>'
+
+        # Iconic recessed Iron Man mouth slit & chin armor seam
+        f'<path d="M111.5,308.8 L115.2,306.8 L128.8,306.8 L132.5,308.8 L131.6,310.2 L128.2,308.4 L115.8,308.4 L112.4,310.2 Z" fill="#17120e"/>'
+        # Subtle lower-lip gold reflection & chin plate bevel
+        f'<line x1="115.8" y1="308.8" x2="128.2" y2="308.8" stroke="#fde68a" stroke-opacity="0.6" stroke-width="0.7"/>'
+        f'<path d="M115.5,317.8 L117.4,312.4 L126.6,312.4 L128.5,317.8 Z" fill="url(#im-gold-sh-{gid})" stroke="#451a03" stroke-width="0.65"/>'
+        # Crimson center chin guard underneath the gold chin plate
+        f'<path d="M116.2,317.8 L127.8,317.8 L126.2,321.4 L117.8,321.4 Z" fill="url(#im-red-{gid})" stroke="#3b0709" stroke-width="0.7"/>'
+
+        # Crisp armor panel seam lines across forehead, cheeks & jawline
+        f'<path d="M102.6,275.5 L106.5,274.5 M141.4,275.5 L137.5,274.5" fill="none" stroke="#451a03" stroke-width="0.65" opacity="0.75"/>'
+        f'<path d="M109.2,293.5 L118.2,302.5 M134.8,293.5 L125.8,302.5" fill="none" stroke="#5c3606" stroke-width="0.65" opacity="0.7"/>'
+
+        # Automotive glossy clear-coat specular reflection streaks on the crimson dome & brow
+        f'<path d="M103.5,263.5 C107.2,256.8 113.5,253.8 118.2,253.4" fill="none" stroke="#ffffff" stroke-opacity="0.48" stroke-width="1.8" stroke-linecap="round"/>'
+        f'<path d="M107.2,262.2 C110.2,257.8 114.2,255.8 117.5,255.4" fill="none" stroke="#fecaca" stroke-opacity="0.38" stroke-width="1.0" stroke-linecap="round"/>'
+        f'<path d="M137.5,258.5 C140.5,261 143.2,265 144.8,270" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.2" stroke-linecap="round"/>'
         f"</g>"
         f"</g>"
     )
@@ -1501,10 +1583,23 @@ def build_pixel_room_svg(
     .eq3 {{ transform-origin: 578px 55px; animation: eqPulse 1.3s ease-in-out -0.6s infinite; }}
     .eq4 {{ transform-origin: 583px 55px; animation: eqPulse 0.95s ease-in-out -0.15s infinite; }}
     @keyframes eqPulse {{ 0%,100% {{ transform: scaleY(0.32); }} 50% {{ transform: scaleY(1); }} }}
-    .lantern-halo {{ animation: warmGlow 4.2s ease-in-out infinite; }}
-    @keyframes warmGlow {{ 0%,100% {{ opacity: 1; }} 50% {{ opacity: 0.72; }} }}
-    .candle-flicker {{ transform-origin: 177px 296px; animation: cFlicker 2.1s ease-in-out infinite; }}
-    @keyframes cFlicker {{ 0%,100% {{ transform: scale(1, 1) rotate(0deg); }} 35% {{ transform: scale(0.95, 1.07) rotate(-3deg); }} 70% {{ transform: scale(1.04, 0.96) rotate(2.5deg); }} }}
+    /* Iron Man helmet eyes powering up and pulsing with bright arc-cyan luminescence */
+    .im-eye-core {{ animation: imEyeCore 5.2s ease-in-out infinite; }}
+    @keyframes imEyeCore {{
+      0%, 52% {{ opacity: 1; }}
+      64%, 72% {{ opacity: 0.16; }}
+      78% {{ opacity: 1; }}
+      82% {{ opacity: 0.68; }}
+      86%, 100% {{ opacity: 1; }}
+    }}
+    .im-eye-halo {{ animation: imEyeHalo 5.2s ease-in-out infinite; }}
+    @keyframes imEyeHalo {{
+      0%, 52% {{ opacity: 1; }}
+      64%, 72% {{ opacity: 0.08; }}
+      78% {{ opacity: 1; }}
+      82% {{ opacity: 0.55; }}
+      86%, 100% {{ opacity: 1; }}
+    }}
 
     /* Owl animations (daytime sleeping vs nighttime active) */
     .owl-breathe {{ transform-origin: 744px 376px; animation: owlBr 4.2s ease-in-out infinite; }}
@@ -1703,8 +1798,8 @@ def build_pixel_room_svg(
     <!-- Floating Walnut Shelf: Audiophile Spinning Vinyl Turntable + Sculpted Bonsai Tree -->
     {render_turntable_bonsai_shelf(pal)}
 
-    <!-- Curated Collector's Credenza with Ammonite Fossil, Amethyst Crystal Cloche, Books, and Candle -->
-    {render_fossil_credenza(pal)}
+    <!-- Fluted Walnut Credenza showcasing Realistic Iron Man Helmet with Glowing Eyes -->
+    {render_ironman_credenza(pal)}
 
     <!-- Studio Owl perched on the wooden window sill (sleeps by day, awake by night) -->
     {render_windowsill_owl(weather["is_day"])}
@@ -2045,7 +2140,7 @@ def build_studio_log_svg(
     snake_rects: list[str] = []
 
     # Build 6 snake segments (tail first so head renders on top!)
-    for lag in range(5, -1, -1):
+    for lag in range(5, -1, -1) if path else []:
         kf_name = f"snk{lag}"
         css_parts.append(segment_keyframes(lag, kf_name))
         css_parts.append(f".{kf_name}{{animation:{kf_name} {loop_dur} linear {loop_delay} infinite}}")

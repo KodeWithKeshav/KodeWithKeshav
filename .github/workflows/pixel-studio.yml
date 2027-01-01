@@ -37,14 +37,28 @@ jobs:
           GITHUB_USERNAME: ${{ github.repository_owner }}
         run: python3 pixel_studio_generator.py
 
-      - name: Commit updated SVGs if changed
+      - name: Publish SVGs to pixel-studio-assets branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          PUBLISH_DIR=$(mktemp -d)
+          cp assets/pixel-studio/*.svg "$PUBLISH_DIR/"
+
+          if git ls-remote --exit-code --heads origin pixel-studio-assets >/dev/null 2>&1; then
+            git fetch --depth=1 origin pixel-studio-assets
+            PREV_DIR=$(mktemp -d)
+            git archive origin/pixel-studio-assets | tar -x -C "$PREV_DIR"
+            if diff -rq "$PREV_DIR" "$PUBLISH_DIR" >/dev/null 2>&1; then
+              echo "No changes to Pixel Studio assets."
+              exit 0
+            fi
+          fi
+
+          cd "$PUBLISH_DIR"
+          git init -b pixel-studio-assets
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/pixel-studio/
-          if git diff --cached --quiet; then
-            echo "No changes to Pixel Studio assets."
-          else
-            git commit -m "chore: update pixel studio assets [skip ci]"
-            git push
-          fi
+          git add -A
+          git commit -m "chore: update pixel studio assets [skip ci]"
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push --force origin pixel-studio-assets
