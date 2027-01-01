@@ -1294,22 +1294,210 @@ def render_ironman_credenza(pal: dict[str, Any]) -> str:
 
 def render_ragdoll_cat(is_day: bool, pal: dict[str, Any]) -> str:
     """
-    Silky Cream Seal-Point Ragdoll Cat (velvety ivory-cream coat, warm espresso-chocolate
-    ears, mask, paws & plush tail, luminous sapphire-blue eyes) on a woven studio rug.
-      - Daytime (is_day=True):  Curled up peacefully asleep with gentle breathing & soft zzz.
-      - Nighttime (is_day=False): Wide awake & active — cycling gracefully between sitting
-                                  upright (blinking sapphire eyes & swishing plush tail) and
-                                  playfully batting a rolling crimson-gold toy ball!
+    Realistic Longhaired Seal-Point Ragdoll Cat (sculpted feline anatomy, soft
+    radial-gradient espresso-seal points melting into silky ivory-cream longhair
+    fur, layered plush chest ruff & plumed tail, and lifelike liquid-sapphire
+    almond eyes) resting on a woven studio rug.
+      - Daytime (is_day=True):  Peacefully curled asleep with gentle breathing & soft zzz.
+      - Nighttime (is_day=False): Wide awake & active — cycling gracefully between a
+                                  regal seated pose (blinking sapphire almond eyes &
+                                  swishing plumed tail) and a playful feline crouch
+                                  batting a rolling crimson-gold toy ball.
     """
-    cream = "#f4ebdc"
-    cream_hi = "#fbf7ef"
-    cream_sh = "#d8c8b0"
-    seal = "#46332a"
-    seal_dark = "#2d1f19"
-    seal_soft = "#6e5547"
-    pink = "#eba2a8"
-    eye_b = "#38bdf8"
-    eye_deep = "#0284c7"
+    gid = pal["card_bg"].lstrip("#")
+    seal_dark = "#231712"
+    seal_mid = "#473227"
+    fur_line = "#cbb89d"
+
+    # Reusable realistic Ragdoll head builder (front-regal or 3/4-playful, awake or sleeping)
+    def build_head(tx: float, ty: float, scale: float = 1.0, tilt: float = 0.0, sleeping: bool = False, look_right: bool = False) -> str:
+        eye_dx = 1.1 if look_right else 0.0
+        gx = 2.0 if look_right else 0.0
+
+        # Expressive feline almond eyes vs serene closed sleeping lids
+        if sleeping:
+            eyes_svg = (
+                f'<path d="M-11.2,-0.8 C-8.8,2.2 -5.2,2.2 -3.0,-0.4" fill="none" stroke="#1c120d" stroke-width="1.65" stroke-linecap="round"/>'
+                f'<path d="M-11.6,-1.1 L-10.2,-0.4" stroke="#1c120d" stroke-width="1.1" stroke-linecap="round"/>'
+                f'<path d="M3.0,-0.4 C5.2,2.2 8.8,2.2 11.2,-0.8" fill="none" stroke="#1c120d" stroke-width="1.65" stroke-linecap="round"/>'
+                f'<path d="M11.6,-1.1 L10.2,-0.4" stroke="#1c120d" stroke-width="1.1" stroke-linecap="round"/>'
+            )
+        else:
+            # Realistic tilted almond eyes with deep sapphire iris gradient, vertical feline pupils, and dual window catchlights
+            l_cx, r_cx = -6.8 + gx * 0.45, 6.8 + gx * 0.45
+            eyes_svg = (
+                f'<g class="cat-blink">'
+                # Left eye: almond socket shadow + dark lash rim + sapphire gradient iris + vertical slit pupil
+                f'<path d="M{l_cx - 4.7:.1f},-1.6 C{l_cx - 2.6:.1f},-4.6 {l_cx + 2.4:.1f},-4.2 {l_cx + 4.3:.1f},-0.6 '
+                f'C{l_cx + 2.2:.1f},2.6 {l_cx - 2.6:.1f},2.4 {l_cx - 4.7:.1f},-1.6 Z" fill="#17100c"/>'
+                f'<path d="M{l_cx - 3.9:.1f},-1.4 C{l_cx - 2.2:.1f},-3.9 {l_cx + 2.0:.1f},-3.6 {l_cx + 3.6:.1f},-0.7 '
+                f'C{l_cx + 1.8:.1f},1.9 {l_cx - 2.1:.1f},1.8 {l_cx - 3.9:.1f},-1.4 Z" fill="url(#cat-iris-{gid})"/>'
+                # Subtle lower-iris translucent sky glow & upper eyelid shadow
+                f'<path d="M{l_cx - 3.6:.1f},-1.5 C{l_cx - 1.8:.1f},-3.6 {l_cx + 1.8:.1f},-3.3 {l_cx + 3.3:.1f},-0.9 '
+                f'C{l_cx + 1.4:.1f},-1.8 {l_cx - 1.6:.1f},-2.1 {l_cx - 3.6:.1f},-1.5 Z" fill="#082f49" opacity="0.58"/>'
+                f'<ellipse cx="{l_cx + eye_dx:.1f}" cy="-0.9" rx="1.25" ry="2.25" fill="#05080f"/>'
+                f'<circle cx="{l_cx - 1.3 + eye_dx * 0.5:.1f}" cy="-2.0" r="1.05" fill="#ffffff"/>'
+                f'<circle cx="{l_cx + 1.1 + eye_dx * 0.5:.1f}" cy="0.4" r="0.5" fill="#e0f2fe" opacity="0.85"/>'
+                # Right eye
+                f'<path d="M{r_cx + 4.7:.1f},-1.6 C{r_cx + 2.6:.1f},-4.6 {r_cx - 2.4:.1f},-4.2 {r_cx - 4.3:.1f},-0.6 '
+                f'C{r_cx - 2.2:.1f},2.6 {r_cx + 2.6:.1f},2.4 {r_cx + 4.7:.1f},-1.6 Z" fill="#17100c"/>'
+                f'<path d="M{r_cx + 3.9:.1f},-1.4 C{r_cx + 2.2:.1f},-3.9 {r_cx - 2.0:.1f},-3.6 {r_cx - 3.6:.1f},-0.7 '
+                f'C{r_cx - 1.8:.1f},1.9 {r_cx + 2.1:.1f},1.8 {r_cx + 3.9:.1f},-1.4 Z" fill="url(#cat-iris-{gid})"/>'
+                f'<path d="M{r_cx + 3.6:.1f},-1.5 C{r_cx + 1.8:.1f},-3.6 {r_cx - 1.8:.1f},-3.3 {r_cx - 3.3:.1f},-0.9 '
+                f'C{r_cx - 1.4:.1f},-1.8 {r_cx + 1.6:.1f},-2.1 {r_cx + 3.6:.1f},-1.5 Z" fill="#082f49" opacity="0.58"/>'
+                f'<ellipse cx="{r_cx + eye_dx:.1f}" cy="-0.9" rx="1.25" ry="2.25" fill="#05080f"/>'
+                f'<circle cx="{r_cx - 1.1 + eye_dx * 0.5:.1f}" cy="-2.0" r="1.05" fill="#ffffff"/>'
+                f'<circle cx="{r_cx + 1.3 + eye_dx * 0.5:.1f}" cy="0.4" r="0.5" fill="#e0f2fe" opacity="0.85"/>'
+                f"</g>"
+            )
+
+        return (
+            f'<g transform="translate({tx}, {ty}) rotate({tilt}) scale({scale})">'
+            # Left pointed seal-brown feline ear with sculpted outer fold & wispy ivory ear-furnishings
+            f'<path d="M-15.5,-7.5 C-17.8,-14.5 -18.8,-22.2 -16.8,-24.2 C-14.2,-25.4 -7.5,-19.8 -3.8,-14.6 Z" '
+            f'fill="url(#cat-ear-{gid})" stroke="{seal_dark}" stroke-width="0.85" stroke-linejoin="round"/>'
+            f'<path d="M-14.2,-10.2 C-15.6,-14.8 -16.2,-19.8 -15.0,-21.2 C-13.2,-21.6 -8.8,-17.2 -6.2,-13.4 Z" fill="url(#cat-ear-in-{gid})"/>'
+            f'<path d="M-13.8,-11.5 Q-10.5,-13.2 -8.2,-11.2 M-13.2,-14.4 Q-10.6,-15.8 -8.8,-14.0 M-12.5,-17.2 Q-10.8,-18.0 -9.6,-16.8" '
+            f'fill="none" stroke="#f6ede0" stroke-opacity="0.82" stroke-width="0.95" stroke-linecap="round"/>'
+            # Right pointed seal-brown feline ear
+            f'<path d="M15.5,-7.5 C17.8,-14.5 18.8,-22.2 16.8,-24.2 C14.2,-25.4 7.5,-19.8 3.8,-14.6 Z" '
+            f'fill="url(#cat-ear-{gid})" stroke="{seal_dark}" stroke-width="0.85" stroke-linejoin="round"/>'
+            f'<path d="M14.2,-10.2 C15.6,-14.8 16.2,-19.8 15.0,-21.2 C13.2,-21.6 8.8,-17.2 6.2,-13.4 Z" fill="url(#cat-ear-in-{gid})"/>'
+            f'<path d="M13.8,-11.5 Q10.5,-13.2 8.2,-11.2 M13.2,-14.4 Q10.6,-15.8 8.8,-14.0 M12.5,-17.2 Q10.8,-18.0 9.6,-16.8" '
+            f'fill="none" stroke="#f6ede0" stroke-opacity="0.82" stroke-width="0.95" stroke-linecap="round"/>'
+
+            # Sculpted modified-wedge Ragdoll feline skull with fluffy cheek ruff tufts
+            f'<path d="M0,-15.2 C8.2,-15.2 14.8,-11.2 17.6,-5.2 '
+            f'C19.8,-0.5 21.4,4.2 18.8,7.4 C17.0,9.6 13.6,10.8 10.6,12.2 '
+            f'C6.8,14.0 3.6,14.8 0,14.8 C-3.6,14.8 -6.8,14.0 -10.6,12.2 '
+            f'C-13.6,10.8 -17.0,9.6 -18.8,7.4 C-21.4,4.2 -19.8,-0.5 -17.6,-5.2 '
+            f'C-14.8,-11.2 -8.2,-15.2 0,-15.2 Z" '
+            f'fill="url(#cat-head-fur-{gid})" stroke="{fur_line}" stroke-width="0.85"/>'
+            # Fluffy longhair cheek-tuft strokes framing the face
+            f'<path d="M-19.6,3.2 L-16.8,4.6 M-19.2,6.4 L-15.6,7.4 M19.6,3.2 L16.8,4.6 M19.2,6.4 L15.6,7.4" '
+            f'stroke="#fffcf7" stroke-opacity="0.72" stroke-width="1.2" stroke-linecap="round"/>'
+
+            # Soft airbrushed radial-gradient seal-point facial mask (melts smoothly into ivory cheeks!)
+            f'<ellipse cx="{gx * 0.4:.1f}" cy="1.6" rx="15.2" ry="11.2" fill="url(#cat-mask-{gid})"/>'
+            # Deeper velvety seal-chocolate shading along the nose bridge & muzzle
+            f'<path d="M{gx * 0.3 - 3.6:.1f},-5.4 C{gx * 0.3 - 1.5:.1f},-7.8 {gx * 0.3 + 1.5:.1f},-7.8 {gx * 0.3 + 3.6:.1f},-5.4 '
+            f'L{gx * 0.5 + 4.4:.1f},4.8 C{gx * 0.5 + 2.2:.1f},7.6 {gx * 0.5 - 2.2:.1f},7.6 {gx * 0.5 - 4.4:.1f},4.8 Z" '
+            f'fill="url(#cat-bridge-{gid})" opacity="0.72"/>'
+            # Soft silky cheek-ruff highlight arcs below the eyes
+            f'<path d="M-16.6,4.8 C-14.2,9.2 -9.2,11.6 -5.4,11.4 C-9.2,9.2 -12.6,6.8 -14.8,3.6 Z" fill="#fbf5ea" opacity="0.88"/>'
+            f'<path d="M16.6,4.8 C14.2,9.2 9.2,11.6 5.4,11.4 C9.2,9.2 12.6,6.8 14.8,3.6 Z" fill="#fbf5ea" opacity="0.88"/>'
+            # Soft ivory chin under the muzzle
+            f'<ellipse cx="{gx * 0.5:.1f}" cy="12.2" rx="4.2" ry="2.2" fill="#f3e8d6" opacity="0.92"/>'
+
+            # Eyes (sapphire almond or serene sleeping lids)
+            f"{eyes_svg}"
+
+            # Realistic feline whisker pads ("peanut" muzzle), velvety T-shaped nose leather, and delicate mouth
+            f'<ellipse cx="{gx * 0.5 - 3.1:.1f}" cy="6.8" rx="3.4" ry="2.6" fill="#4f392e" opacity="0.62"/>'
+            f'<ellipse cx="{gx * 0.5 + 3.1:.1f}" cy="6.8" rx="3.4" ry="2.6" fill="#4f392e" opacity="0.62"/>'
+            f'<path d="M{gx * 0.5 - 2.6:.1f},3.6 C{gx * 0.5 - 1.2:.1f},2.9 {gx * 0.5 + 1.2:.1f},2.9 {gx * 0.5 + 2.6:.1f},3.6 '
+            f'C{gx * 0.5 + 2.4:.1f},5.0 {gx * 0.5 + 1.0:.1f},6.2 {gx * 0.5:.1f},6.4 '
+            f'C{gx * 0.5 - 1.0:.1f},6.2 {gx * 0.5 - 2.4:.1f},5.0 {gx * 0.5 - 2.6:.1f},3.6 Z" fill="#1a110d"/>'
+            # Subtle damp highlight on top ridge of nose leather
+            f'<path d="M{gx * 0.5 - 1.4:.1f},3.7 Q{gx * 0.5:.1f},3.3 {gx * 0.5 + 1.4:.1f},3.7" fill="none" stroke="#8c7163" stroke-width="0.65" stroke-linecap="round"/>'
+            # Delicate philtrum & feline mouth curve
+            f'<path d="M{gx * 0.5:.1f},6.4 L{gx * 0.5:.1f},8.4 M{gx * 0.5 - 3.6:.1f},9.0 C{gx * 0.5 - 1.8:.1f},10.2 {gx * 0.5 - 0.6:.1f},9.4 {gx * 0.5:.1f},8.4 '
+            f'C{gx * 0.5 + 0.6:.1f},9.4 {gx * 0.5 + 1.8:.1f},10.2 {gx * 0.5 + 3.6:.1f},9.0" '
+            f'fill="none" stroke="#221611" stroke-width="0.9" stroke-linecap="round"/>'
+
+            # Long fine graceful tapering white whiskers + tiny brow whiskers
+            f'<g fill="none" stroke="#f8f2e8" stroke-opacity="0.72" stroke-width="0.65" stroke-linecap="round">'
+            f'<path d="M-8.5,6.2 Q-18,4.6 -26,5.8"/>'
+            f'<path d="M-8.8,7.6 Q-18.5,7.4 -26.5,9.6"/>'
+            f'<path d="M-8.2,9.0 Q-16.5,10.2 -23.5,13.2"/>'
+            f'<path d="M8.5,6.2 Q18,4.6 26,5.8"/>'
+            f'<path d="M8.8,7.6 Q18.5,7.4 26.5,9.6"/>'
+            f'<path d="M8.2,9.0 Q16.5,10.2 23.5,13.2"/>'
+            f'<path d="M-7.2,-6.5 Q-11,-11.2 -14.2,-12.5" stroke-opacity="0.48"/>'
+            f'<path d="M7.2,-6.5 Q11,-11.2 14.2,-12.5" stroke-opacity="0.48"/>'
+            f"</g>"
+            f"</g>"
+        )
+
+    # Shared gradients for silky Ragdoll fur, feathered seal-point mask, plumed tail, and sapphire iris
+    defs = (
+        f"<defs>"
+        f'<linearGradient id="cat-body-{gid}" x1="0.22" y1="0.05" x2="0.82" y2="0.96">'
+        f'<stop offset="0%" stop-color="#fffdf8"/>'
+        f'<stop offset="32%" stop-color="#f6ecdc"/>'
+        f'<stop offset="68%" stop-color="#e3d2ba"/>'
+        f'<stop offset="100%" stop-color="#bfa88c"/>'
+        f"</linearGradient>"
+        f'<linearGradient id="cat-ruff-{gid}" x1="0.5" y1="0.0" x2="0.5" y2="1.0">'
+        f'<stop offset="0%" stop-color="#ffffff"/>'
+        f'<stop offset="55%" stop-color="#f9f3e8"/>'
+        f'<stop offset="100%" stop-color="#e6d7c1"/>'
+        f"</linearGradient>"
+        f'<linearGradient id="cat-haunch-{gid}" x1="0.1" y1="0.1" x2="0.9" y2="0.9">'
+        f'<stop offset="0%" stop-color="#ede0cc"/>'
+        f'<stop offset="55%" stop-color="#d7c2a6"/>'
+        f'<stop offset="100%" stop-color="#a88f73"/>'
+        f"</linearGradient>"
+        f'<radialGradient id="cat-head-fur-{gid}" cx="48%" cy="38%" r="60%">'
+        f'<stop offset="0%" stop-color="#fffdf8"/>'
+        f'<stop offset="58%" stop-color="#f4e9d8"/>'
+        f'<stop offset="100%" stop-color="#d3be9f"/>'
+        f"</radialGradient>"
+        f'<radialGradient id="cat-mask-{gid}" cx="50%" cy="52%" r="54%">'
+        f'<stop offset="0%" stop-color="#2c1d16" stop-opacity="0.94"/>'
+        f'<stop offset="46%" stop-color="#4e382b" stop-opacity="0.86"/>'
+        f'<stop offset="76%" stop-color="#7c604e" stop-opacity="0.44"/>'
+        f'<stop offset="100%" stop-color="#b89d82" stop-opacity="0"/>'
+        f"</radialGradient>"
+        f'<linearGradient id="cat-bridge-{gid}" x1="0.5" y1="0" x2="0.5" y2="1">'
+        f'<stop offset="0%" stop-color="#5e4537" stop-opacity="0.25"/>'
+        f'<stop offset="55%" stop-color="#35231b" stop-opacity="0.82"/>'
+        f'<stop offset="100%" stop-color="#261812" stop-opacity="0.92"/>'
+        f"</linearGradient>"
+        f'<linearGradient id="cat-ear-{gid}" x1="0.5" y1="0" x2="0.5" y2="1">'
+        f'<stop offset="0%" stop-color="#241711"/>'
+        f'<stop offset="65%" stop-color="#463126"/>'
+        f'<stop offset="100%" stop-color="#7a5e4d"/>'
+        f"</linearGradient>"
+        f'<linearGradient id="cat-ear-in-{gid}" x1="0.5" y1="0" x2="0.5" y2="1">'
+        f'<stop offset="0%" stop-color="#725347"/>'
+        f'<stop offset="55%" stop-color="#c99596"/>'
+        f'<stop offset="100%" stop-color="#e5c8bf"/>'
+        f"</linearGradient>"
+        f'<linearGradient id="cat-leg-v-{gid}" x1="0.5" y1="0.0" x2="0.5" y2="1.0">'
+        f'<stop offset="0%" stop-color="#faf3e7"/>'
+        f'<stop offset="48%" stop-color="#ecdec8"/>'
+        f'<stop offset="72%" stop-color="#9e826d"/>'
+        f'<stop offset="88%" stop-color="#473226"/>'
+        f'<stop offset="100%" stop-color="#271a14"/>'
+        f"</linearGradient>"
+        f'<linearGradient id="cat-leg-h-{gid}" x1="0.0" y1="0.5" x2="1.0" y2="0.5">'
+        f'<stop offset="0%" stop-color="#faf3e7"/>'
+        f'<stop offset="42%" stop-color="#e9dac3"/>'
+        f'<stop offset="68%" stop-color="#8b6e5a"/>'
+        f'<stop offset="88%" stop-color="#3e2b21"/>'
+        f'<stop offset="100%" stop-color="#241812"/>'
+        f"</linearGradient>"
+        f'<linearGradient id="cat-paw-{gid}" x1="0.5" y1="0" x2="0.5" y2="1">'
+        f'<stop offset="0%" stop-color="#c9b49a"/>'
+        f'<stop offset="35%" stop-color="#7c614e"/>'
+        f'<stop offset="75%" stop-color="#3c2920"/>'
+        f'<stop offset="100%" stop-color="#241812"/>'
+        f"</linearGradient>"
+        f'<linearGradient id="cat-tail-{gid}" x1="0.1" y1="0.0" x2="0.9" y2="1.0">'
+        f'<stop offset="0%" stop-color="#251812"/>'
+        f'<stop offset="45%" stop-color="#463126"/>'
+        f'<stop offset="82%" stop-color="#705545"/>'
+        f'<stop offset="100%" stop-color="#a88c74"/>'
+        f"</linearGradient>"
+        f'<linearGradient id="cat-iris-{gid}" x1="0.5" y1="0.0" x2="0.5" y2="1.0">'
+        f'<stop offset="0%" stop-color="#075985"/>'
+        f'<stop offset="38%" stop-color="#0284c7"/>'
+        f'<stop offset="74%" stop-color="#38bdf8"/>'
+        f'<stop offset="100%" stop-color="#bae6fd"/>'
+        f"</linearGradient>"
+        f"</defs>"
+    )
 
     # Plush geometric woven rug beneath the shelf (x=638..850, y=384..428)
     rug = (
@@ -1327,137 +1515,152 @@ def render_ragdoll_cat(is_day: bool, pal: dict[str, Any]) -> str:
     )
 
     if is_day:
-        # --- DAYTIME: PEACEFULLY CURLED UP SLEEPING RAGDOLL CAT ---
+        # --- DAYTIME: REALISTIC CURLED SLEEPING LONGHAIR RAGDOLL CAT ---
         cat = (
             f"<g>"
-            f'<ellipse cx="744" cy="409" rx="52" ry="8.5" fill="#000000" opacity="0.28"/>'
-            # Plush espresso seal-point tail curled smoothly around body
-            f'<g class="cat-tail-sleep">'
-            f'<path d="M700,398 C678,395 676,374 696,373 C708,373 712,383 706,391" fill="none" stroke="{seal}" stroke-width="10.5" stroke-linecap="round"/>'
-            f'<path d="M699,397 C682,394 680,378 696,376" fill="none" stroke="{seal_soft}" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>'
-            f"</g>"
-            # Breathing plush cream body
+            f'<ellipse cx="744" cy="409.5" rx="54" ry="8.5" fill="#000000" opacity="0.34"/>'
+            # Sculpted curled plush body with natural rounded hip & soft longhair sheen
             f'<g class="cat-breathe">'
-            f'<path d="M696,404 C694,376 720,359 752,363 C776,366 788,386 782,405 C766,411 714,411 696,404 Z" fill="{cream}" stroke="{cream_sh}" stroke-width="1.2"/>'
-            # Soft top fur highlight & subtle warm seal-point saddle shading
-            f'<path d="M710,369 C726,362 748,362 764,370 C752,374 726,374 710,369 Z" fill="{cream_hi}" opacity="0.8"/>'
-            f'<ellipse cx="736" cy="382" rx="22" ry="11" fill="{cream_sh}" opacity="0.32"/>'
-            # Velvety espresso front paws tucked under chin
-            f'<ellipse cx="776" cy="404" rx="10" ry="4.8" fill="{seal}" stroke="{seal_dark}" stroke-width="0.7"/>'
-            f'<ellipse cx="764" cy="405" rx="9" ry="4.5" fill="{seal_soft}"/>'
-            # Sleeping Ragdoll head resting snugly on paws
-            f'<g transform="translate(772, 386)">'
-            # Espresso pointed ears with soft rose inner fluff
-            f'<path d="M-12,-9 L-16,-24 L-2,-14 Z" fill="{seal}" stroke="{seal_dark}" stroke-width="1"/>'
-            f'<path d="M-11,-11 L-14,-20 L-5,-13 Z" fill="{pink}" opacity="0.75"/>'
-            f'<path d="M12,-9 L16,-24 L2,-14 Z" fill="{seal}" stroke="{seal_dark}" stroke-width="1"/>'
-            f'<path d="M11,-11 L14,-20 L5,-13 Z" fill="{pink}" opacity="0.75"/>'
-            # Soft round fluffy cream head
-            f'<ellipse cx="0" cy="0" rx="18" ry="14.5" fill="{cream_hi}" stroke="{cream_sh}" stroke-width="1.1"/>'
-            # Signature soft espresso seal-point face mask (centered over nose & eyes)
-            f'<ellipse cx="0" cy="2.5" rx="12" ry="8.5" fill="{seal}" opacity="0.86"/>'
-            # Crisp cream blaze / fluffy cheek ruff
-            f'<ellipse cx="-11" cy="5" rx="5.5" ry="4" fill="{cream_hi}"/>'
-            f'<ellipse cx="11" cy="5" rx="5.5" ry="4" fill="{cream_hi}"/>'
-            # Peacefully closed sleeping curved eyes
-            f'<path d="M-9,0 Q-5.5,3.5 -2,0" fill="none" stroke="{cream_hi}" stroke-width="1.8" stroke-linecap="round"/>'
-            f'<path d="M2,0 Q5.5,3.5 9,0" fill="none" stroke="{cream_hi}" stroke-width="1.8" stroke-linecap="round"/>'
-            # Tiny nose & delicate whiskers
-            f'<polygon points="-2.2,4.2 2.2,4.2 0,6.8" fill="{seal_dark}"/>'
-            f'<path d="M-15,3 L-22,2 M-15,6 L-21,7 M15,3 L22,2 M15,6 L21,7" stroke="{cream_sh}" stroke-width="0.9" stroke-linecap="round"/>'
+            f'<path d="M694,394 C692,374 710,359 738,358 C765,357 788,370 790,390 '
+            f'C791,401 783,409 768,410 C744,412 714,411 702,406 C696,403 694,399 694,394 Z" '
+            f'fill="url(#cat-body-{gid})" stroke="{fur_line}" stroke-width="0.9"/>'
+            # Warm seal-fawn dorsal shading along arched spine & hip curve
+            f'<path d="M704,373 C720,360 752,360 770,371 C756,379 730,384 710,381 Z" fill="url(#cat-haunch-{gid})" opacity="0.45"/>'
+            # Soft silky top fur highlight & subtle layered fur texture strokes
+            f'<path d="M712,365 C730,359 752,361 766,369" fill="none" stroke="#fffdf9" stroke-opacity="0.72" stroke-width="2.0" stroke-linecap="round"/>'
+            f'<path d="M706,385 Q724,380 742,384 M714,393 Q730,389 746,392" fill="none" stroke="#c8b498" stroke-opacity="0.45" stroke-width="1.0" stroke-linecap="round"/>'
+
+            # Graceful tapered plumed seal-point tail sweeping smoothly around hip toward chin
+            f'<g class="cat-tail-sleep">'
+            f'<path d="M697,380 C684,384 682,398 694,405 C708,412 732,412 749,408 '
+            f'C754,406.5 753,401.5 747,401 C730,400 712,399 704,393 C699,389 700,384 705,382 Z" '
+            f'fill="url(#cat-tail-{gid})" stroke="{seal_dark}" stroke-width="0.75"/>'
+            f'<path d="M691,394 C696,403 714,408 738,406" fill="none" stroke="#8c705d" stroke-opacity="0.58" stroke-width="1.4" stroke-linecap="round"/>'
             f"</g>"
+
+            # Soft seal-point front paw tucked smoothly beneath chin with delicate toe dividers
+            f'<path d="M751,406 C751,400 760,398 770,400 C776,402 776,408 768,409.5 C759,410.5 751,409 751,406 Z" '
+            f'fill="url(#cat-paw-{gid})" stroke="{seal_dark}" stroke-width="0.7"/>'
+            f'<path d="M761,404.5 L761,408.8 M766.5,404.5 L766.5,408.8" stroke="{seal_dark}" stroke-width="0.75" stroke-linecap="round"/>'
+
+            # Realistic peacefully sleeping Ragdoll head tucked onto paws
+            f'{build_head(770, 386, scale=0.92, tilt=7, sleeping=True)}'
             f"</g>"
             # Soft floating Zzz
             f'<g class="zzz" style="animation-delay:0s">'
-            f'<text x="797" y="366" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="800" fill="#e2e8f0">z</text>'
+            f'<text x="798" y="366" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="800" fill="#e2e8f0">z</text>'
             f"</g>"
             f'<g class="zzz" style="animation-delay:-1.5s">'
-            f'<text x="808" y="352" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14" font-weight="800" fill="#cbd5e1">Z</text>'
+            f'<text x="809" y="352" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14" font-weight="800" fill="#cbd5e1">Z</text>'
             f"</g>"
             f"</g>"
         )
     else:
-        # --- NIGHTTIME: WIDE-AWAKE ACTIVE RAGDOLL CAT (REGAL SIT + PLAYFUL BALL BAT) ---
+        # --- NIGHTTIME: WIDE-AWAKE REALISTIC RAGDOLL CAT (REGAL 3/4 SIT + PLAYFUL CROUCH) ---
         pose_sit = (
             f'<g class="cat-sit">'
-            f'<ellipse cx="738" cy="409" rx="38" ry="8" fill="#000000" opacity="0.28"/>'
-            # Plumed swishing espresso tail curving gracefully up on the left
+            f'<ellipse cx="742" cy="409.5" rx="44" ry="8" fill="#000000" opacity="0.34"/>'
+
+            # Lush sculpted fox-like plumed seal-point tail sweeping gracefully up on the left
             f'<g class="cat-tail-sit">'
-            f'<path d="M712,398 C684,398 672,374 684,348 C688,340 696,342 694,350" fill="none" stroke="{seal}" stroke-width="10" stroke-linecap="round"/>'
-            f'<path d="M708,397 C686,395 678,376 686,354" fill="none" stroke="{seal_soft}" stroke-width="3.2" stroke-linecap="round" opacity="0.5"/>'
+            f'<path d="M715,399 C693,404 676,392 673,373 C670,356 678,340 689,333 '
+            f'C696,329 703,335 700,344 C696,354 691,367 694,378 C697,388 707,392 718,391 Z" '
+            f'fill="url(#cat-tail-{gid})" stroke="{seal_dark}" stroke-width="0.8"/>'
+            # Soft silky feathered sheen flowing inside the tail plume
+            f'<path d="M678,373 C676,360 682,347 691,338 M684,386 C691,394 701,397 711,396" '
+            f'fill="none" stroke="#9b7e68" stroke-opacity="0.52" stroke-width="1.6" stroke-linecap="round"/>'
+            f'<path d="M685,377 C683,365 687,352 694,344" fill="none" stroke="#6b5142" stroke-opacity="0.45" stroke-width="1.2" stroke-linecap="round"/>'
             f"</g>"
-            # Plush upright seated cream Ragdoll body
-            f'<path d="M710,404 C704,372 714,342 738,340 C762,342 770,372 764,404 Z" fill="{cream}" stroke="{cream_sh}" stroke-width="1.2"/>'
-            # Fluffy snowy-cream chest ruff
-            f'<path d="M723,345 C718,362 722,380 738,386 C754,380 758,362 753,345 Z" fill="{cream_hi}"/>'
-            # Graceful legs with signature espresso seal-point mittens & white toes
-            f'<rect x="724" y="384" width="9.5" height="20" rx="4.5" fill="{cream_hi}" stroke="{cream_sh}" stroke-width="0.9"/>'
-            f'<rect x="742.5" y="384" width="9.5" height="20" rx="4.5" fill="{cream_hi}" stroke="{cream_sh}" stroke-width="0.9"/>'
-            f'<ellipse cx="728.8" cy="404" rx="5.8" ry="4" fill="{seal}"/>'
-            f'<ellipse cx="747.2" cy="404" rx="5.8" ry="4" fill="{seal}"/>'
-            # Elegant Ragdoll head with glowing sapphire eyes!
-            f'<g transform="translate(738, 329)">'
-            f'<path d="M-13,-8 L-18,-25 L-3,-14 Z" fill="{seal}" stroke="{seal_dark}" stroke-width="1.1"/>'
-            f'<path d="M-12,-10 L-15,-20 L-6,-13 Z" fill="{pink}" opacity="0.75"/>'
-            f'<path d="M13,-8 L18,-25 L3,-14 Z" fill="{seal}" stroke="{seal_dark}" stroke-width="1.1"/>'
-            f'<path d="M12,-10 L15,-20 L6,-13 Z" fill="{pink}" opacity="0.75"/>'
-            f'<ellipse cx="0" cy="0" rx="18.5" ry="15" fill="{cream_hi}" stroke="{cream_sh}" stroke-width="1.1"/>'
-            # Soft seal-point face mask
-            f'<ellipse cx="0" cy="2" rx="13" ry="9.5" fill="{seal}" opacity="0.88"/>'
-            f'<ellipse cx="-12" cy="5.5" rx="5.5" ry="4" fill="{cream_hi}"/>'
-            f'<ellipse cx="12" cy="5.5" rx="5.5" ry="4" fill="{cream_hi}"/>'
-            # Luminous blinking sapphire-blue Ragdoll eyes!
-            f'<g class="cat-blink">'
-            f'<ellipse cx="-6.5" cy="-0.5" rx="4.3" ry="3.9" fill="{seal_dark}"/>'
-            f'<ellipse cx="-6.5" cy="-0.5" rx="3.5" ry="3.2" fill="{eye_deep}"/>'
-            f'<ellipse cx="-6.5" cy="-0.2" rx="2.7" ry="2.4" fill="{eye_b}"/>'
-            f'<ellipse cx="-6.5" cy="-0.5" rx="1.2" ry="2.4" fill="#0b0f17"/>'
-            f'<circle cx="-7.7" cy="-1.7" r="1.0" fill="#ffffff"/>'
-            f'<ellipse cx="6.5" cy="-0.5" rx="4.3" ry="3.9" fill="{seal_dark}"/>'
-            f'<ellipse cx="6.5" cy="-0.5" rx="3.5" ry="3.2" fill="{eye_deep}"/>'
-            f'<ellipse cx="6.5" cy="-0.2" rx="2.7" ry="2.4" fill="{eye_b}"/>'
-            f'<ellipse cx="6.5" cy="-0.5" rx="1.2" ry="2.4" fill="#0b0f17"/>'
-            f'<circle cx="5.3" cy="-1.7" r="1.0" fill="#ffffff"/>'
-            f"</g>"
-            f'<polygon points="-2.3,4.8 2.3,4.8 0,7.4" fill="{seal_dark}"/>'
-            f'<path d="M-2.8,9.2 Q0,11.2 2.8,9.2" fill="none" stroke="{cream_hi}" stroke-width="1.0" stroke-linecap="round"/>'
-            f'<path d="M-16,3 L-24,1.5 M-16,6 L-23,7 M16,3 L24,1.5 M16,6 L23,7" stroke="{cream_sh}" stroke-width="0.9" stroke-linecap="round"/>'
-            f"</g>"
+
+            # Rounded tucked haunch & rear thigh on the left (natural feline 3/4 silhouette)
+            f'<path d="M716,405 C703,397 702,374 713,358 C721,347 732,344 742,349 '
+            f'C750,358 748,388 737,405 Z" fill="url(#cat-haunch-{gid})" stroke="{fur_line}" stroke-width="0.85"/>'
+            # Soft tucked rear seal-point paw resting cleanly beside the haunch
+            f'<path d="M708,404.5 C708,399.5 714,397.5 721,399.5 C724,400.5 724.5,405.5 721,406.8 C714,407.5 708,406.5 708,404.5 Z" '
+            f'fill="url(#cat-paw-{gid})" stroke="{seal_dark}" stroke-width="0.7"/>'
+
+            # Sleek anatomical seated torso & graceful shoulders (slimmer, more regal feline proportions)
+            f'<path d="M720,405 C715,382 720,355 731,342 C737,336 749,336 755,342 '
+            f'C765,355 768,382 762,405 C753,408.5 729,408.5 720,405 Z" '
+            f'fill="url(#cat-body-{gid})" stroke="{fur_line}" stroke-width="0.9"/>'
+            # Soft anatomical contour separating haunch from front shoulder
+            f'<path d="M722,366 C717,378 718,393 724,403" fill="none" stroke="#c3ae91" stroke-opacity="0.65" stroke-width="1.6" stroke-linecap="round"/>'
+
+            # Soft rounded snowy-cream Ragdoll chest ruff draping smoothly from under the chin
+            f'<path d="M729,342 C723,351 723,365 730,374 C734,378 739,383 743,384 '
+            f'C747,383 752,378 756,374 C763,365 763,351 757,342 C750,346 736,346 729,342 Z" '
+            f'fill="url(#cat-ruff-{gid})"/>'
+            f'<path d="M733,354 Q737,366 742,377 M753,354 Q749,366 744,377 M729,359 Q732,367 736,372" '
+            f'fill="none" stroke="#dfd0b9" stroke-opacity="0.58" stroke-width="1.0" stroke-linecap="round"/>'
+
+            # Seamless sculpted forelegs with smooth cream-to-seal gradient & rounded feline paws + toes!
+            # Left foreleg
+            f'<path d="M731.5,372 C730,382 730,392 729,400 C727.8,403.5 727.5,407.5 732.5,408.5 '
+            f'C737.5,409 740.5,407.2 740.2,403.5 C739.6,394 740.2,383 741,374 Z" '
+            f'fill="url(#cat-leg-v-{gid})"/>'
+            f'<path d="M731.5,376 C730.2,384 730,393 729,400 C727.8,403.5 727.8,407.5 732.5,408.5 C737.5,409 740.4,407.2 740.2,403.5 C739.6,395 740,386 740.6,378" '
+            f'fill="none" stroke="#a68e74" stroke-opacity="0.52" stroke-width="0.75" stroke-linecap="round"/>'
+            f'<path d="M731.8,404.8 L731.6,408.3 M735.5,405.0 L735.4,408.4" stroke="{seal_dark}" stroke-width="0.75" stroke-linecap="round"/>'
+            # Right foreleg
+            f'<path d="M745,374 C745.8,383 746.4,394 745.8,403.5 C745.5,407.2 748.5,409 753.5,408.5 '
+            f'C758.5,407.5 758.2,403.5 757,400 C756,392 756,382 754.5,372 Z" '
+            f'fill="url(#cat-leg-v-{gid})"/>'
+            f'<path d="M754.5,376 C755.8,384 756,393 757,400 C758.2,403.5 758.2,407.5 753.5,408.5 C748.5,409 745.6,407.2 745.8,403.5 C746.4,395 746,386 745.4,378" '
+            f'fill="none" stroke="#a68e74" stroke-opacity="0.52" stroke-width="0.75" stroke-linecap="round"/>'
+            f'<path d="M750.6,405.0 L750.7,408.4 M754.4,404.8 L754.6,408.3" stroke="{seal_dark}" stroke-width="0.75" stroke-linecap="round"/>'
+
+            # Soft chest-ruff shadow & layered fur wisps blending naturally onto the upper forelegs
+            f'<path d="M731,374 Q737,379 743,381 Q749,379 755,374" '
+            f'fill="none" stroke="#d9c8b0" stroke-opacity="0.52" stroke-width="1.0" stroke-linecap="round"/>'
+
+            # Subtle neck shadow directly beneath chin
+            f'<ellipse cx="743" cy="343.2" rx="12" ry="3.2" fill="#b39c80" opacity="0.34"/>'
+            # Lifelike Ragdoll head with feathered seal-point mask & liquid-sapphire almond eyes
+            f'{build_head(743, 329, scale=1.0, tilt=-2, sleeping=False)}'
             f"</g>"
         )
 
-        # Playful crouched Ragdoll cat batting a glowing crimson-gold toy ball
+        # Playful crouched athletic Ragdoll cat batting a rolling crimson-gold toy ball
         pose_play = (
             f'<g class="cat-play">'
-            f'<ellipse cx="744" cy="409" rx="48" ry="8" fill="#000000" opacity="0.28"/>'
+            f'<ellipse cx="746" cy="409.5" rx="50" ry="8" fill="#000000" opacity="0.34"/>'
+            # Raised plumed expressive S-curve tail flicking behind crouched haunches
             f'<g class="cat-tail-play">'
-            f'<path d="M708,382 C690,364 688,340 701,328" fill="none" stroke="{seal}" stroke-width="9.5" stroke-linecap="round"/>'
+            f'<path d="M708,383 C691,372 683,353 688,336 C691,326 699,322 704,327 '
+            f'C708,332 704,342 701,351 C698,361 702,371 713,377 Z" '
+            f'fill="url(#cat-tail-{gid})" stroke="{seal_dark}" stroke-width="0.8"/>'
+            f'<path d="M691,354 C690,344 694,334 700,329" fill="none" stroke="#967a65" stroke-opacity="0.55" stroke-width="1.5" stroke-linecap="round"/>'
             f"</g>"
-            f'<path d="M702,399 C704,372 726,363 756,373 C772,379 778,392 770,403 C748,407 716,407 702,399 Z" fill="{cream}" stroke="{cream_sh}" stroke-width="1.2"/>'
-            f'<ellipse cx="712" cy="404" rx="8.5" ry="4.5" fill="{seal}"/>'
-            # Batting front paw with espresso mitten
+            # Athletic crouched longhair body (high rounded haunch, graceful dip into lowered shoulders)
+            f'<path d="M703,399 C699,382 707,366 724,364 C739,362 752,371 766,375 '
+            f'C776,378 780,389 774,401 C756,408 716,408 703,399 Z" '
+            f'fill="url(#cat-body-{gid})" stroke="{fur_line}" stroke-width="0.9"/>'
+            # Soft rear haunch curve & smoothly rounded tucked rear paw
+            f'<path d="M705,398 C702,383 710,370 723,369 C731,371 733,388 725,402 Z" fill="url(#cat-haunch-{gid})" opacity="0.55"/>'
+            f'<path d="M704,403.5 C704,398.5 712,397 720,399.5 C723.5,400.8 723.5,405.5 719,406.5 C711,407.5 704,406.5 704,403.5 Z" '
+            f'fill="url(#cat-paw-{gid})" stroke="{seal_dark}" stroke-width="0.7"/>'
+            # Soft fluffy chest ruff dipping low toward the rug
+            f'<path d="M753,375 C761,383 763,394 758,402 C767,401 774,394 774,385 C770,378 762,375 753,375 Z" fill="url(#cat-ruff-{gid})"/>'
+            # Smoothly rounded supporting left paw
+            f'<path d="M748,404.5 C748,399.5 756,398 763.5,400.5 C767,402 766.5,406.5 762,407.2 C754,408 748,407 748,404.5 Z" '
+            f'fill="url(#cat-paw-{gid})" stroke="{seal_dark}" stroke-width="0.7"/>'
+            # Seamless tapered outstretched batting right foreleg & paw (single smooth cream-to-seal gradient!)
             f'<g class="cat-bat">'
-            f'<path d="M764,392 L788,396" stroke="{cream_hi}" stroke-width="8" stroke-linecap="round"/>'
-            f'<circle cx="790" cy="396" r="4.8" fill="{seal}"/>'
+            f'<path d="M761,390.5 C771,389.5 781,392 790.5,395 C794.5,396.5 794.2,401 789,401.8 '
+            f'C779.5,402 770.5,399.8 760.5,398.5 C758.5,396 758.8,392 761,390.5 Z" '
+            f'fill="url(#cat-leg-h-{gid})"/>'
+            f'<path d="M762,390.5 C771,389.5 781,392 790.5,395 C794.5,396.5 794.2,401 789,401.8 C779.5,402 770.5,399.8 761.5,398.5" '
+            f'fill="none" stroke="#8a725c" stroke-opacity="0.52" stroke-width="0.75" stroke-linecap="round"/>'
+            f'<path d="M789,396.8 L792.4,397.6 M788.4,399.5 L791.8,400.3" stroke="{seal_dark}" stroke-width="0.75" stroke-linecap="round"/>'
             f"</g>"
-            f'<g transform="translate(772, 368)">'
-            f'<path d="M-11,-8 L-15,-23 L-2,-13 Z" fill="{seal}" stroke="{seal_dark}" stroke-width="1"/>'
-            f'<path d="M11,-8 L15,-23 L2,-13 Z" fill="{seal}" stroke="{seal_dark}" stroke-width="1"/>'
-            f'<ellipse cx="0" cy="0" rx="16.5" ry="13.5" fill="{cream_hi}" stroke="{cream_sh}" stroke-width="1.1"/>'
-            f'<ellipse cx="2" cy="2" rx="11.5" ry="8.5" fill="{seal}" opacity="0.88"/>'
-            f'<ellipse cx="-3.5" cy="-0.5" rx="3.7" ry="3.4" fill="{seal_dark}"/>'
-            f'<ellipse cx="-3.5" cy="-0.5" rx="2.9" ry="2.7" fill="{eye_b}"/>'
-            f'<circle cx="-2.6" cy="-0.5" r="1.3" fill="#0b0f17"/>'
-            f'<ellipse cx="7.5" cy="-0.5" rx="3.7" ry="3.4" fill="{seal_dark}"/>'
-            f'<ellipse cx="7.5" cy="-0.5" rx="2.9" ry="2.7" fill="{eye_b}"/>'
-            f'<circle cx="8.4" cy="-0.5" r="1.3" fill="#0b0f17"/>'
-            f'<polygon points="0,4.2 4.2,4.2 2.1,6.8" fill="{seal_dark}"/>'
-            f"</g>"
+            # Focused forward-looking Ragdoll head tracking the rolling ball
+            f'{build_head(772, 368, scale=0.92, tilt=8, sleeping=False, look_right=True)}'
             f"</g>"
         )
 
         ball = (
             f'<g class="ball-roll">'
+            f'<ellipse cx="808" cy="409.5" rx="7" ry="2.2" fill="#000000" opacity="0.32"/>'
             f'<circle cx="808" cy="402" r="7.5" fill="#e11d48" stroke="#881337" stroke-width="1"/>'
             f'<path d="M803,397 Q808,402 813,398" fill="none" stroke="#fda4af" stroke-width="1.4" stroke-linecap="round"/>'
             f'<circle cx="805.5" cy="399" r="1.6" fill="#fef08a" opacity="0.85"/>'
@@ -1465,7 +1668,7 @@ def render_ragdoll_cat(is_day: bool, pal: dict[str, Any]) -> str:
         )
         cat = pose_sit + pose_play + ball
 
-    return f"<g>{rug}{cat}</g>"
+    return f"<g>{defs}{rug}{cat}</g>"
 
 
 def build_pixel_room_svg(
