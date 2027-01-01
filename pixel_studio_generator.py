@@ -953,6 +953,73 @@ def render_windowsill_owl(is_day: bool) -> str:
     )
 
 
+def render_hifi_speaker_and_crate(pal: dict[str, Any]) -> str:
+    """
+    Mid-century walnut floor-standing Hi-Fi speaker with subtly pulsing brass-rimmed woofer
+    and a slatted walnut vinyl LP crate right beneath the window (SVG coords x=36..212, y=274..404).
+    """
+    return (
+        f"<g>"
+        # Floor drop shadows
+        f'<ellipse cx="86" cy="401" rx="40" ry="6.5" fill="#000000" opacity="0.32"/>'
+        f'<ellipse cx="164" cy="401" rx="36" ry="5.5" fill="#000000" opacity="0.28"/>'
+
+        # === LEFT: WALNUT FLOOR-STANDING HI-FI SPEAKER (x=48..122, y=274..398) ===
+        f"<g>"
+        # Brass isolation feet/spikes
+        f'<polygon points="56,392 64,392 60,400" fill="{pal["cab_trim"]}"/>'
+        f'<polygon points="108,392 116,392 112,400" fill="{pal["cab_trim"]}"/>'
+        # Walnut speaker cabinet body
+        f'<rect x="50" y="274" width="70" height="118" rx="5" fill="{pal["cab_wood"]}" stroke="{pal["cab_wood_hi"]}" stroke-width="1.8"/>'
+        # Subtle side highlight bevel
+        f'<rect x="51.5" y="276" width="5" height="114" rx="2" fill="{pal["cab_wood_hi"]}" opacity="0.55"/>'
+        # Matte obsidian acoustic front baffle
+        f'<rect x="57" y="281" width="56" height="104" rx="3" fill="#121722" stroke="#242e40" stroke-width="1"/>'
+        # Top silk-dome tweeter with brass trim ring
+        f'<circle cx="85" cy="303" r="11" fill="#1b2232" stroke="{pal["cab_trim"]}" stroke-opacity="0.7" stroke-width="1.2"/>'
+        f'<circle cx="85" cy="303" r="6.5" fill="#0b0f17"/>'
+        f'<circle cx="85" cy="303" r="3" fill="#334155"/>'
+        f'<circle cx="83.6" cy="301.6" r="1" fill="#e2e8f0" opacity="0.55"/>'
+        # Large woven mid-bass woofer with subtle brass trim & gentle pulse
+        f'<circle cx="85" cy="346" r="21" fill="#1a2130" stroke="{pal["cab_trim"]}" stroke-opacity="0.85" stroke-width="1.6"/>'
+        f'<circle cx="85" cy="346" r="17.5" fill="#0d111a" stroke="#2b364a" stroke-width="1"/>'
+        f'<g class="bass-pulse">'
+        f'<circle cx="85" cy="346" r="13.5" fill="#1e293b"/>'
+        f'<circle cx="85" cy="346" r="9" fill="#0f172a" stroke="#334155" stroke-width="0.9"/>'
+        f'<circle cx="85" cy="346" r="5" fill="#c9a347"/>'
+        f'<circle cx="83.5" cy="344.5" r="1.4" fill="#fef08a" opacity="0.7"/>'
+        f"</g>"
+        # Bass reflex port slot at bottom of baffle
+        f'<rect x="70" y="374" width="30" height="4.5" rx="2.2" fill="#070a10" stroke="#242e40" stroke-width="0.8"/>'
+        f"</g>"
+
+        # === RIGHT: WALNUT SLATTED VINYL LP RECORD CRATE (x=130..198, y=342..398) ===
+        f"<g>"
+        # Vinyl LP record sleeves peeking neatly out of the top of the crate!
+        f'<rect x="136" y="336" width="54" height="22" rx="1.5" fill="#1e3a8a" stroke="#3b82f6" stroke-width="0.7"/>'
+        f'<rect x="138" y="340" width="50" height="20" rx="1.5" fill="#065f46" stroke="#10b981" stroke-width="0.7"/>'
+        f'<rect x="140" y="344" width="46" height="18" rx="1.5" fill="#991b1b" stroke="#f87171" stroke-width="0.7"/>'
+        f'<rect x="136" y="349" width="54" height="16" rx="1.5" fill="#ebe4d6" stroke="#c7b9a1" stroke-width="0.8"/>'
+        # Minimalist geometric album art stripe on front vinyl sleeve
+        f'<rect x="136" y="352" width="54" height="3.5" fill="#c9a347"/>'
+        f'<circle cx="163" cy="354" r="5" fill="#141923"/>'
+        # Slatted walnut crate front slats & vertical corner posts
+        f'<rect x="131" y="358" width="66" height="40" rx="2.5" fill="{pal["desk_edge"]}" stroke="{pal["cab_wood_hi"]}" stroke-width="1"/>'
+        f'<rect x="133" y="361" width="62" height="8" rx="1" fill="{pal["desk_top"]}"/>'
+        f'<rect x="133" y="373" width="62" height="8" rx="1" fill="{pal["desk_top"]}"/>'
+        f'<rect x="133" y="385" width="62" height="8" rx="1" fill="{pal["desk_top"]}"/>'
+        # Corner vertical brass-pinned walnut rails
+        f'<rect x="131" y="358" width="6" height="40" rx="1.5" fill="{pal["cab_wood_hi"]}"/>'
+        f'<rect x="191" y="358" width="6" height="40" rx="1.5" fill="{pal["cab_wood_hi"]}"/>'
+        f'<circle cx="134" cy="365" r="1.1" fill="{pal["cab_trim"]}"/>'
+        f'<circle cx="194" cy="365" r="1.1" fill="{pal["cab_trim"]}"/>'
+        f'<circle cx="134" cy="389" r="1.1" fill="{pal["cab_trim"]}"/>'
+        f'<circle cx="194" cy="389" r="1.1" fill="{pal["cab_trim"]}"/>'
+        f"</g>"
+        f"</g>"
+    )
+
+
 def render_ragdoll_cat(is_day: bool, pal: dict[str, Any]) -> str:
     """
     Silky Cream Seal-Point Ragdoll Cat (velvety ivory-cream coat, warm espresso-chocolate
@@ -1215,6 +1282,8 @@ def build_pixel_room_svg(
     @keyframes noteFloat {{ 0% {{ transform: translate(0px, 0px); opacity: 0; }} 25% {{ opacity: 0.85; }} 100% {{ transform: translate(5px, -16px); opacity: 0; }} }}
     .bonsai-sway {{ transform-origin: 812px 210px; animation: bonsaiSway 6.2s ease-in-out infinite; }}
     @keyframes bonsaiSway {{ 0%,100% {{ transform: rotate(0deg); }} 50% {{ transform: rotate(1.6deg); }} }}
+    .bass-pulse {{ transform-origin: 85px 346px; animation: bassPulse 1.4s ease-in-out infinite; }}
+    @keyframes bassPulse {{ 0%,100% {{ transform: scale(1); }} 30% {{ transform: scale(1.045); }} 60% {{ transform: scale(0.99); }} }}
 
     /* Owl animations (daytime sleeping vs nighttime active) */
     .owl-breathe {{ transform-origin: 744px 376px; animation: owlBr 4.2s ease-in-out infinite; }}
@@ -1311,29 +1380,6 @@ def build_pixel_room_svg(
       <!-- Minimalist Window Sill -->
       <rect x="4" y="57" width="56" height="3" fill="{pal["window_sill"]}"/>
       <rect x="5" y="60" width="54" height="1" fill="{pal["desk_edge"]}"/>
-
-      <!-- LUSH POTTED FIDDLE-LEAF PLANT ON MID-CENTURY STAND -->
-      <rect x="14" y="98" width="16" height="2" fill="#000000" opacity="0.25"/>
-      <g class="sway">
-        <rect x="21" y="71" width="2" height="13" fill="#15803d"/>
-        <rect x="15" y="68" width="6" height="3" fill="#22c55e"/>
-        <rect x="14" y="66" width="4" height="2" fill="#4ade80"/>
-        <rect x="23" y="69" width="6" height="3" fill="#16a34a"/>
-        <rect x="26" y="67" width="4" height="2" fill="#22c55e"/>
-        <rect x="16" y="74" width="5" height="3" fill="#16a34a"/>
-        <rect x="13" y="73" width="4" height="2" fill="#4ade80"/>
-        <rect x="23" y="75" width="6" height="3" fill="#15803d"/>
-        <rect x="27" y="74" width="4" height="2" fill="#22c55e"/>
-        <rect x="19" y="64" width="6" height="4" fill="#22c55e"/>
-        <rect x="20" y="62" width="4" height="2" fill="#4ade80"/>
-      </g>
-      <!-- Sleek Matte Planter + Wooden Stand -->
-      <rect x="16" y="83" width="12" height="10" fill="#e2e8f0"/>
-      <rect x="16" y="83" width="2" height="10" fill="#f8fafc"/>
-      <rect x="26" y="83" width="2" height="10" fill="#cbd5e1"/>
-      <rect x="15" y="92" width="14" height="2" fill="{pal["desk_top"]}"/>
-      <rect x="16" y="94" width="2" height="5" fill="{pal["desk_edge"]}"/>
-      <rect x="26" y="94" width="2" height="5" fill="{pal["desk_edge"]}"/>
 
       <!-- FLOATING MODERN WALNUT DESK -->
       <rect x="57" y="99" width="102" height="3" fill="#000000" opacity="0.28"/>
@@ -1438,6 +1484,9 @@ def build_pixel_room_svg(
 
     <!-- Floating Walnut Shelf: Audiophile Spinning Vinyl Turntable + Sculpted Bonsai Tree -->
     {render_turntable_bonsai_shelf(pal)}
+
+    <!-- Mid-Century Walnut Floor-Standing Hi-Fi Speaker & Vinyl Record Crate -->
+    {render_hifi_speaker_and_crate(pal)}
 
     <!-- Studio Owl perched on the wooden window sill (sleeps by day, awake by night) -->
     {render_windowsill_owl(weather["is_day"])}
