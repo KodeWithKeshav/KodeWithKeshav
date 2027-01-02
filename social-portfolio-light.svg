@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="211" height="58" viewBox="0 0 211 58" role="img" aria-label="Portfolio: vercel.app">
+  <!-- 3D Tactile Keycap Base Shadow -->
+  <rect x="0.5" y="3.5" width="210" height="54" rx="10" fill="#dce2ea" stroke="#d0d7de" stroke-width="1"/>
+  <!-- Keycap Top Face -->
+  <rect x="0.5" y="0.5" width="210" height="52" rx="10" fill="#ffffff" stroke="#adb7c4" stroke-width="1"/>
+  <!-- Top Accent Status Bar -->
+  <rect x="12" y="1" width="38" height="2.2" rx="1" fill="#0891b2"/>
+  <!-- Recessed Icon Key -->
+  <rect x="11" y="10" width="34" height="34" rx="7" fill="#f5f7fa" stroke="#d0d7de" stroke-width="1"/>
+  <g transform="translate(18, 17) scale(2)" shape-rendering="crispEdges">
+    <rect x="3" y="1" width="4" height="1" fill="#0891b2"/><rect x="2" y="2" width="6" height="6" fill="none" stroke="#0891b2" stroke-width="1"/><rect x="1" y="3" width="1" height="4" fill="#0891b2"/><rect x="8" y="3" width="1" height="4" fill="#0891b2"/><rect x="3" y="8" width="4" height="1" fill="#0891b2"/><rect x="4" y="2" width="2" height="6" fill="#0891b2" opacity="0.45"/><rect x="2" y="4" width="6" height="2" fill="#0891b2" opacity="0.45"/><rect x="4" y="4" width="2" height="2" fill="#0891b2"/>
+  </g>
+  <!-- Title & Handle -->
+  <text x="55" y="25" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="800" fill="#161b22">Portfolio</text>
+  <text x="55" y="41" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10.2" fill="#525d6b">vercel.app</text>
+  <!-- Live LED + Diagonal Launch Arrow -->
+  <circle cx="192" cy="17" r="2.6" fill="#0891b2"/>
+  <text x="195" y="41" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="700" fill="#727e8d" text-anchor="end">↗</text>
+</svg>
